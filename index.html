@@ -517,7 +517,7 @@
     /* Avatar Picker */
     .avatar-grid {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 8px;
       margin: 8px 0 12px;
     }
@@ -1692,150 +1692,6 @@
       { id: "pipi", label: "Pipi", img: "data:image/png;base64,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" },
       { id: "sofi_szpy", label: "Sofi Szpy", img: "data:image/png;base64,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" },
       { id: "tj_dipi", label: "TJ Dipi", img: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAkFBMVEX15s7y1rLy1rHy1rDx1rLx1rHx1rDw1rHq1rzx1bHy1bDx1bDx1a/w1bDry6f1w5j0w5r0w5jnw57ywZjtt47Zso3eo3vLoX7Jjmm8f0u7f0y7f0u9fky7fkutimu1flG7fUu5fEq3eUi1d0eudkqrbkOcdVecbEihZj6MY0aCW0BpSzhfQTBYPC1TOCpQNylCvmInAAAHlklEQVR42n1WibaqOhbkwIscxKuogeDxEoVAmPH//65rJwE9r3t1lgNDdqV27SHxGAt9fO1g/vqPZ/42GB4wO8k8xh1dmqneZmzebjeAIrMVgBAc+PrEzfN8+5xtP+bfmm4kCPnNksYHAHOLhx9M/H8PIu2muJcbgEN+czIkzawgwOxgI8JWP3H99QZgHwyYBWJGMiFlytglPX76YXT6DfCpQWjVNtdykHrSep4neYyiFeS/ZIQL4QeAXQfXqR6naZkGM5aXTC8fbvyS0QtNvOyq5LfPjkKInuzH4fV6TdPUz8sgxX7jwNZMsADWK+d8EB9ScRHTPPR9P87z/FqmEY5M03iMLb5FCD4ADKUvE318xOV47OfphdWH17S8ZoC9evCRh8vmhP9OXs859UWPfD+6yD9Cv7D0OC8wey1YfJiBME+D2BDYW0Yrov9l4uL7cYDoTWA+TfNrmJcFHEAECAjHJGNTI+wzMTyn65dN+MAXlxGOE4PX3I/LaxzGF/DgzbKIIHaF8UbwtviDAguCINWYPE4k2zwPsh8WkIEmM+QY04Dktg5Qjn4C4I6eC5jA9RfIP6ZJcz2N42ggALkMh9gP/V8+eK6KXfExOZLyI1bU+dTLUz6OmR5wO9ILGcewjlYnmNPAmlsKqVEPa2s5jPn1nD+mQffZvMCFZZZxsJU5s8norSlILqH+AjEuU8b5NdOaJ0mW8HzoMz6SKq9lCAIzERlHbjBTjWsNoLPRazkuPSyThF8TM66cJ8RrQV7rbf21f20A5s4nhunc8uQ9eMZPCbf2rwMVhAkZ27lU9N6J5bS9EIBdneuRwinPSU7mrym2mbQzZe8AfBcC3/yRE7rVcJj8yIdBi0zoR3IeCWAwACGL/K0YmAGwFAxAHMfpNOR5XQu4n+UZxhVYGkF4yQPwdzsCCLZaYGsjsj4AIBoynmV5xeH/Q4NEdk4SiRgKeVg7Zci+XFfzTCuwxhbBj2Qmh2V8pAnn8nsYpbwmJ7nI7JFfyIU/UYSZUWT7mMdMx3Y7Dn5jP05z/a1lfqUQXvFNzidk5DXPcqoFSkVi8M8q4q+9gOCCNOcYeXI+UzacYH46pVLk3AK4io5+d2XXa023SnOsnWTnMyGczgaAp/wvF8ed70qJQYTIAWx709q7CeDM+cnZmsF5lnO5i13GmDxgtpiY2wmY7a4IUQyAJIMEpyt39mcEhqdpHK87nUkfZrc2mwmusTOQPDzAIM95VmeZs79maXKWUYxcD+1O+wb42FRcxz5I6M5zSiJrfj4jI0R+RJKgH+zCyG2AtqmuSW1aexjvgiCWYH5Ns0xkVNjn8/WaiXqIjb1JBMfWAWyniy8XzEhkJy5ElqacUFBaUPAhHUAYRnAlWo8UXvhr2JIEBQGbjLzIs5SDis4cAMyiPwbgY2P5fbYgH7L08cjNSNGcMpE/EgIIbCcOo3j3BngfTdZtz48vkkM3CEBtCRfikV8NgMk1qBaH/4eBz2ImUcwpPOBU00I8Hvw6tCIIXA6Yqbs4Zv8DwDbLo0xPSYpkOl9Tkcs2S5K+q9M42sc248MQQsTg4rF/HdFMV2FhWnM74L9uiYkeKn2MAxJiH8MFZn5cQ6HMCj5E3IU7mQvKAyFkW+cZ5fagVH2hlhXs9+j/Pk1bw8iMNP5akzs0nXQwYZCPHvbXM6qrLyuljzaYEHpPpw3mTqpuz163KDh56buBTil9+zejxo7i6Mqq6lt5MRBx5DqxZxqaafUfZ1MW6a5Da/37l3KJSjK51rCvevXTamFo2AOkqQXf7CzbqRT0RN91XW9TMbMlnXVVVQLgdrsp0DiYrCSAbVsN7OF07x8lzFXTDQ/q6c6et0qBwVDe74AoWp0e7EbrbWtb15CEtLoqVddrzp356Zp3VVlWTXenUdxvP3WbRhCSjrr+G+CQ6rbBNMyuOp1nW0eDgk9o0DWwLgrD4qdGSHzamQyHgBAuGhOA3itMVhLhc+uLnvirslO0PHEAwu3ZIiIGAFmwh71ofwzDtq6MYKkwCOiFsoECqiyH+zZut7Iq2yMAQnNOZcFBtO5dq/UDQesu3gWn3vTopZ1SpGHdfdqX91slAwNACbS/tNXdElTIAWAo+e2Zkbaqapq61n1D/ps5ZI+L9uK57WR/0Dd1d+9VAx37uj0a+++20b3WLUZpbO+wLSsjZiE9e8CDAPW9ojc2ToUiBGHttUZkGwzlXiv6PJ9AKFoDgPqLIUB1V2+RQKLX5INGVneNca+wP5W6q/JpR2VcgL1o7j+qbN4AlVKdBgWpafEnLGnJogDJpiwb2BZPQrGZGMcS7yCV8ct8C3VTnfy+6A6Pn4UBIKumKLuyUU98nmVhAGgcWjjQKADcbKJYN3oB+zumWmVgXzaQp+qeTQMCWMYC4Ijd3GvS3qQYTTQWZatb9VNY5zHwuK5/uh5p0SnyZ2MQy597RbGztfa0Ct/vve5WY0SPcJu6RHxUVzt7B3DprO7d83m7WW/JrnzIriiLNbR4eu8a1Q2ISvkBQA1EmQTsu6eV+2nXVQ/ZrAxu5oVCSAigKo0LmIeOhCBqqqLCAFi9XSi73ibcfRUR+YU87yrlKBTFfwDE3BPD47n+bQAAAABJRU5ErkJggg==" },
-      {
-        id: 'sprout', label: 'Brote',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="3" y="1" width="2" height="2" fill="#95B454"/><rect x="7" y="1" width="2" height="2" fill="#95B454"/>
-          <rect x="5" y="2" width="2" height="2" fill="#6B4C35"/>
-          <rect x="3" y="4" width="6" height="6" fill="#C5DA6F"/><rect x="2" y="5" width="8" height="4" fill="#C5DA6F"/>
-          <rect x="3" y="3" width="6" height="1" fill="#6B4C35"/><rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
-          <rect x="2" y="4" width="1" height="6" fill="#6B4C35"/><rect x="9" y="4" width="1" height="6" fill="#6B4C35"/>
-          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
-          <rect x="3" y="8" width="1" height="1" fill="#E8927C"/><rect x="8" y="8" width="1" height="1" fill="#E8927C"/>
-        </svg>`
-      },
-      {
-        id: 'frog', label: 'Ranita',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="3" height="3" fill="#95B454"/><rect x="7" y="2" width="3" height="3" fill="#95B454"/>
-          <rect x="3" y="3" width="1" height="1" fill="#FFFFFF"/><rect x="8" y="3" width="1" height="1" fill="#FFFFFF"/>
-          <rect x="2" y="4" width="8" height="6" fill="#95B454"/>
-          <rect x="3" y="7" width="6" height="2" fill="#E2F0A9"/>
-          <rect x="2" y="2" width="3" height="1" fill="#6B4C35"/><rect x="7" y="2" width="3" height="1" fill="#6B4C35"/>
-          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
-          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
-          <rect x="4" y="6" width="4" height="1" fill="#6B4C35"/>
-          <rect x="2" y="6" width="1" height="1" fill="#E8927C"/><rect x="9" y="6" width="1" height="1" fill="#E8927C"/>
-        </svg>`
-      },
-      {
-        id: 'bunny', label: 'Conejo',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="3" y="1" width="2" height="4" fill="#F7F9F0"/><rect x="7" y="1" width="2" height="4" fill="#F7F9F0"/>
-          <rect x="4" y="2" width="1" height="2" fill="#E8927C"/><rect x="7" y="2" width="1" height="2" fill="#E8927C"/>
-          <rect x="2" y="5" width="8" height="5" fill="#F7F9F0"/>
-          <rect x="2" y="4" width="1" height="6" fill="#6B4C35"/><rect x="9" y="4" width="1" height="6" fill="#6B4C35"/>
-          <rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
-          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
-          <rect x="5" y="8" width="2" height="1" fill="#E8927C"/>
-        </svg>`
-      },
-      {
-        id: 'cat', label: 'Gatito',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="2" height="3" fill="#E5A25D"/><rect x="8" y="2" width="2" height="3" fill="#E5A25D"/>
-          <rect x="2" y="4" width="8" height="6" fill="#F0B97A"/>
-          <rect x="5" y="4" width="2" height="2" fill="#C97E3E"/>
-          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
-          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
-          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
-          <rect x="5" y="8" width="2" height="1" fill="#E8927C"/>
-        </svg>`
-      },
-      {
-        id: 'fox', label: 'Zorro',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="2" height="3" fill="#D96B52"/><rect x="8" y="2" width="2" height="3" fill="#D96B52"/>
-          <rect x="2" y="4" width="8" height="6" fill="#D96B52"/>
-          <rect x="2" y="7" width="3" height="3" fill="#F7F9F0"/><rect x="7" y="7" width="3" height="3" fill="#F7F9F0"/>
-          <rect x="5" y="8" width="2" height="2" fill="#F7F9F0"/>
-          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
-          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
-          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
-          <rect x="5" y="8" width="2" height="1" fill="#6B4C35"/>
-        </svg>`
-      },
-      {
-        id: 'chick', label: 'Pollito',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="5" y="2" width="2" height="2" fill="#F2C14E"/>
-          <rect x="2" y="4" width="8" height="6" fill="#FCE08B"/>
-          <rect x="3" y="3" width="6" height="1" fill="#6B4C35"/><rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
-          <rect x="2" y="4" width="1" height="6" fill="#6B4C35"/><rect x="9" y="4" width="1" height="6" fill="#6B4C35"/>
-          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
-          <rect x="5" y="7" width="2" height="2" fill="#D96B52"/>
-        </svg>`
-      },
-      {
-        id: 'bear', label: 'Osito',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="2" height="2" fill="#A6744F"/><rect x="8" y="2" width="2" height="2" fill="#A6744F"/>
-          <rect x="2" y="4" width="8" height="6" fill="#A6744F"/>
-          <rect x="4" y="7" width="4" height="3" fill="#E9C9A1"/>
-          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
-          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
-          <rect x="4" y="6" width="1" height="1" fill="#6B4C35"/><rect x="7" y="6" width="1" height="1" fill="#6B4C35"/>
-          <rect x="5" y="7" width="2" height="1" fill="#6B4C35"/>
-        </svg>`
-      },
-      {
-        id: 'owl', label: 'Búho',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="3" width="8" height="7" fill="#8D6E63"/>
-          <rect x="3" y="4" width="3" height="3" fill="#F6DFC1"/><rect x="6" y="4" width="3" height="3" fill="#F6DFC1"/>
-          <rect x="4" y="5" width="1" height="1" fill="#6B4C35"/><rect x="7" y="5" width="1" height="1" fill="#6B4C35"/>
-          <rect x="5" y="7" width="2" height="1" fill="#F2C14E"/>
-          <rect x="4" y="8" width="4" height="2" fill="#E9C9A1"/>
-          <rect x="2" y="2" width="2" height="1" fill="#6B4C35"/><rect x="8" y="2" width="2" height="1" fill="#6B4C35"/>
-          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
-        </svg>`
-      },
-      {
-        id: 'mushroom', label: 'Honguito',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="3" width="8" height="4" fill="#D96B52"/>
-          <rect x="3" y="2" width="6" height="1" fill="#D96B52"/>
-          <rect x="3" y="4" width="2" height="2" fill="#F7F9F0"/><rect x="7" y="3" width="2" height="2" fill="#F7F9F0"/>
-          <rect x="4" y="7" width="4" height="3" fill="#F6DFC1"/>
-          <rect x="5" y="8" width="1" height="1" fill="#6B4C35"/><rect x="7" y="8" width="1" height="1" fill="#6B4C35"/>
-          <rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
-          <rect x="1" y="4" width="1" height="3" fill="#6B4C35"/><rect x="10" y="4" width="1" height="3" fill="#6B4C35"/>
-        </svg>`
-      },
-      {
-        id: 'shiba', label: 'Perrito',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="2" width="2" height="3" fill="#D99B52"/><rect x="8" y="2" width="2" height="3" fill="#D99B52"/>
-          <rect x="2" y="4" width="8" height="6" fill="#E6B26B"/>
-          <rect x="3" y="7" width="6" height="3" fill="#F7F9F0"/>
-          <rect x="4" y="5" width="1" height="1" fill="#F7F9F0"/><rect x="7" y="5" width="1" height="1" fill="#F7F9F0"/>
-          <rect x="4" y="6" width="1" height="1" fill="#6B4C35"/><rect x="7" y="6" width="1" height="1" fill="#6B4C35"/>
-          <rect x="5" y="8" width="2" height="1" fill="#6B4C35"/>
-          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
-        </svg>`
-      },
-      {
-        id: 'bee', label: 'Abejita',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="3" y="2" width="2" height="2" fill="#FFFFFF"/><rect x="7" y="2" width="2" height="2" fill="#FFFFFF"/>
-          <rect x="2" y="4" width="8" height="6" fill="#F2C14E"/>
-          <rect x="2" y="5" width="8" height="1" fill="#6B4C35"/><rect x="2" y="8" width="8" height="1" fill="#6B4C35"/>
-          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
-          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
-        </svg>`
-      },
-      {
-        id: 'snail', label: 'Caracol',
-        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
-          <rect x="2" y="3" width="6" height="6" fill="#BD8D65"/>
-          <rect x="3" y="4" width="4" height="4" fill="#E9C9A1"/>
-          <rect x="4" y="5" width="2" height="2" fill="#6B4C35"/>
-          <rect x="2" y="8" width="9" height="2" fill="#C5DA6F"/>
-          <rect x="8" y="6" width="2" height="2" fill="#C5DA6F"/>
-          <rect x="9" y="4" width="1" height="2" fill="#6B4C35"/>
-          <rect x="2" y="10" width="9" height="1" fill="#6B4C35"/>
-        </svg>`
-      }
     ];
 
     /* ============================================================
@@ -2771,7 +2627,7 @@
         r.order_ids.forEach((cid, idx) => {
           const card = cardsById.get(cid);
           if (!card) return;
-          const player = playersById.get(card.playerId) || { name: 'Jugador', avatar: 'sprout', hint: '' };
+          const player = playersById.get(card.playerId) || { name: 'Jugador', avatar: 'bayer', hint: '' };
           const isMe = card.playerId === state.playerId;
           const revStatus = evalRes.results[cid]; // 'ok' | 'err' | undefined
 
@@ -2821,7 +2677,7 @@
         benchWrap.classList.remove('hidden');
         benchRow.innerHTML = '';
         unplacedCards.forEach(c => {
-          const p = playersById.get(c.playerId) || { name: 'Jugador', avatar: 'sprout' };
+          const p = playersById.get(c.playerId) || { name: 'Jugador', avatar: 'bayer' };
           const pill = document.createElement('div');
           pill.className = 'bench-pill';
           pill.innerHTML = `

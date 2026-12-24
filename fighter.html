@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://zkugoupfjbtuyrzounfd.supabase.co wss://zkugoupfjbtuyrzounfd.supabase.co; img-src 'self' data:;" />
   <title>BAYER FIGHTER — Pelea 2D Pixel Art</title>
@@ -38,7 +38,13 @@
       --font-body: 'Pixelify Sans', sans-serif;
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
 
     html, body {
       margin: 0;
@@ -472,6 +478,176 @@
       display: none;
     }
     .toast.show { display: block; }
+
+    /* ============================================================
+       FULLSCREEN / MOBILE LANDSCAPE ARCADE OVERLAY MODE
+       ============================================================ */
+    .fs-exit-btn {
+      display: none;
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9997;
+      font-family: var(--font-display);
+      font-size: 10px;
+      padding: 4px 10px;
+      background: rgba(107, 76, 53, 0.78);
+      color: var(--white);
+      border: 2px solid var(--panel-light);
+      cursor: pointer;
+    }
+
+    #screenArena.fs-mode {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #0D1326;
+      z-index: 9990;
+      padding: 0;
+      margin: 0;
+      gap: 0;
+      overflow: hidden;
+    }
+    #screenArena.fs-mode .arena-top-strip,
+    #screenArena.fs-mode .keys-legend {
+      display: none !important;
+    }
+    #screenArena.fs-mode .fs-exit-btn {
+      display: inline-flex;
+    }
+    #screenArena.fs-mode .arena-wrap {
+      width: 100%;
+      height: 100%;
+      border: none;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0D1326;
+    }
+    #screenArena.fs-mode canvas#gameCanvas {
+      width: auto;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    #screenArena.fs-mode .arcade-pad {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      pointer-events: none;
+      padding: 0 max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: nowrap;
+      z-index: 9995;
+    }
+    #screenArena.fs-mode .dpad,
+    #screenArena.fs-mode .action-pad {
+      pointer-events: auto;
+      opacity: 0.78;
+    }
+    #screenArena.fs-mode .dpad:active,
+    #screenArena.fs-mode .action-pad:active {
+      opacity: 0.96;
+    }
+    #screenArena.fs-mode .dpad {
+      grid-template-columns: repeat(3, 48px);
+      grid-template-rows: repeat(2, 44px);
+      gap: 5px;
+    }
+    #screenArena.fs-mode .action-pad {
+      max-width: 248px;
+      grid-template-columns: repeat(3, 76px);
+      gap: 6px;
+    }
+    #screenArena.fs-mode .act-btn {
+      min-height: 44px;
+      padding: 6px 4px 8px;
+      font-size: 10px;
+    }
+
+    /* Auto-activate immersive landscape overlay when phone is rotated horizontally! */
+    @media (orientation: landscape) and (max-height: 540px) {
+      #screenArena:not(.hidden) {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100dvh;
+        background: #0D1326;
+        z-index: 9990;
+        padding: 0;
+        margin: 0;
+        gap: 0;
+        overflow: hidden;
+      }
+      #screenArena:not(.hidden) .arena-top-strip,
+      #screenArena:not(.hidden) .keys-legend {
+        display: none !important;
+      }
+      #screenArena:not(.hidden) .fs-exit-btn {
+        display: inline-flex;
+      }
+      #screenArena:not(.hidden) .arena-wrap {
+        width: 100%;
+        height: 100%;
+        border: none;
+        box-shadow: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #0D1326;
+      }
+      #screenArena:not(.hidden) canvas#gameCanvas {
+        width: auto;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+      #screenArena:not(.hidden) .arcade-pad {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        pointer-events: none;
+        padding: 0 max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+        justify-content: space-between;
+        align-items: flex-end;
+        flex-wrap: nowrap;
+        z-index: 9995;
+      }
+      #screenArena:not(.hidden) .dpad,
+      #screenArena:not(.hidden) .action-pad {
+        pointer-events: auto;
+        opacity: 0.78;
+      }
+      #screenArena:not(.hidden) .dpad {
+        grid-template-columns: repeat(3, 46px);
+        grid-template-rows: repeat(2, 42px);
+        gap: 5px;
+      }
+      #screenArena:not(.hidden) .action-pad {
+        max-width: 240px;
+        grid-template-columns: repeat(3, 74px);
+        gap: 5px;
+      }
+      #screenArena:not(.hidden) .act-btn {
+        min-height: 42px;
+        padding: 5px 4px 7px;
+        font-size: 10px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -559,13 +735,18 @@
 
         <!-- SCREEN 2: FIGHT ARENA -->
         <section id="screenArena" class="col hidden">
-          <div class="row" style="justify-content:space-between;">
+          <div class="row arena-top-strip" style="justify-content:space-between;">
             <div class="row">
               <span style="font-family:var(--font-display);font-size:11px;" id="arenaModeLbl">1v1 VS CPU</span>
               <span class="muted" id="arenaRoundLbl">AL MEJOR DE 3 ROUNDS</span>
             </div>
-            <button class="px-btn px-btn-sm" id="btnExitArena">← ELEGIR LUCHADOR</button>
+            <div class="row">
+              <button class="px-btn px-btn-sm px-btn-gold" id="btnFullscreen">⛶ PANTALLA COMPLETA</button>
+              <button class="px-btn px-btn-sm" id="btnExitArena">← ELEGIR LUCHADOR</button>
+            </div>
           </div>
+
+          <button type="button" class="fs-exit-btn" id="btnExitFs">✕ SALIR FULLSCREEN</button>
 
           <div class="arena-wrap">
             <canvas id="gameCanvas" width="640" height="360"></canvas>
@@ -2291,8 +2472,42 @@
       startMatch();
     };
 
-    function exitArena() {
+    async function enterFullscreenLandscape() {
       SFX.click();
+      const arena = document.getElementById('screenArena');
+      arena.classList.add('fs-mode');
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    async function exitFullscreenLandscape() {
+      SFX.click();
+      const arena = document.getElementById('screenArena');
+      arena.classList.remove('fs-mode');
+      try {
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+        if (document.fullscreenElement && document.exitFullscreen) {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
+    }
+
+    document.getElementById('btnFullscreen').onclick = enterFullscreenLandscape;
+    document.getElementById('btnExitFs').onclick = exitFullscreenLandscape;
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) {
+        document.getElementById('screenArena').classList.remove('fs-mode');
+      }
+    });
+
+    function exitArena() {
+      exitFullscreenLandscape();
       game.running = false;
       if (game.raf) cancelAnimationFrame(game.raf);
       document.getElementById('screenArena').classList.add('hidden');

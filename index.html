@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://zkugoupfjbtuyrzounfd.supabase.co wss://zkugoupfjbtuyrzounfd.supabase.co; img-src 'self' data:;" />
+  <title>BAYERGAME — Cartas y Orden en Tiempo Real</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      /* Sprout Lands - Cup Nooble Exact Palette */
+      --frame-olive: #98B84E;
+      --bg-meadow: #C5DA6F;
+      --bg-meadow-deep: #B1C85A;
+      --panel-fill: #E9C9A1;
+      --panel-light: #F6DFC1;
+      --panel-hover: #EED4B0;
+      --panel-lip: #BD8D65;
+      --panel-pressed: #CFA076;
+      --ink-brown: #6B4C35;
+      --ink-soft: #8A6548;
+      --sage-on: #95B454;
+      --sage-hi: #B0CE6B;
+      --sage-lip: #74923B;
+      --cocoa-off: #7B685B;
+      --cocoa-dark: #5C4B40;
+      --terra-err: #D96B52;
+      --terra-hi: #EE8C74;
+      --terra-lip: #A94B35;
+      --gold-star: #F2C14E;
+      --gold-hi: #FCE08B;
+      --gold-lip: #C48F28;
+      --white: #FFFFFF;
+      --off-white: #F7F9F0;
+
+      --px: 3px;
+      --font-display: 'Silkscreen', monospace;
+      --font-body: 'Pixelify Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+      background: var(--sage-on);
+      color: var(--white);
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-meadow-deep);
+      border: 2px solid var(--ink-brown);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--panel-fill);
+      border: 2px solid var(--ink-brown);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--frame-olive);
+      color: var(--ink-brown);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.35;
+      image-rendering: pixelated;
+      overflow-x: hidden;
+    }
+
+    /* Outer Meadow Frame (faithful to Sprout Lands showcase border) */
+    .meadow-shell {
+      min-height: 100dvh;
+      padding: 10px;
+      background: var(--frame-olive);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meadow-canvas {
+      flex: 1;
+      background: var(--bg-meadow);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 0 0 3px #D4E686;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ============================================================
+       PIXEL ART PRIMITIVES (Sprout Lands Bevels & Chamfers)
+       ============================================================ */
+    .px-panel {
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -5px 0 var(--panel-lip);
+      padding: 16px;
+      position: relative;
+    }
+
+    .px-panel-inset {
+      background: #DFBC91;
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-lip),
+        inset 0 -2px 0 var(--panel-light);
+      padding: 12px;
+    }
+
+    .px-btn {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink-brown);
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -4px 0 var(--panel-lip);
+      padding: 10px 16px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+      transition: transform 0.06s steps(2);
+      min-height: 44px;
+    }
+    .px-btn:hover:not(:disabled) {
+      background: var(--panel-hover);
+    }
+    .px-btn:active:not(:disabled) {
+      background: var(--panel-pressed);
+      box-shadow:
+        inset 0 4px 0 var(--panel-lip),
+        inset 0 -2px 0 var(--panel-light);
+      transform: translateY(2px);
+    }
+    .px-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+    .px-btn:focus-visible,
+    .px-input:focus-visible,
+    .px-toggle:focus-visible {
+      outline: 3px dashed var(--ink-brown);
+      outline-offset: 2px;
+    }
+
+    .px-btn-primary {
+      background: var(--sage-on);
+      color: var(--white);
+      text-shadow: 0 2px 0 var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--sage-hi),
+        inset 0 -4px 0 var(--sage-lip);
+    }
+    .px-btn-primary:hover:not(:disabled) {
+      background: #A0C05E;
+    }
+    .px-btn-primary:active:not(:disabled) {
+      background: #84A346;
+      box-shadow: inset 0 4px 0 var(--sage-lip);
+    }
+
+    .px-btn-gold {
+      background: var(--gold-star);
+      color: var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--gold-hi),
+        inset 0 -4px 0 var(--gold-lip);
+    }
+    .px-btn-gold:hover:not(:disabled) {
+      background: #F7CB63;
+    }
+
+    .px-btn-danger {
+      background: var(--terra-err);
+      color: var(--white);
+      text-shadow: 0 2px 0 var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--terra-hi),
+        inset 0 -4px 0 var(--terra-lip);
+    }
+    .px-btn-danger:hover:not(:disabled) {
+      background: #E4785F;
+    }
+
+    .px-btn-sm {
+      font-size: 11px;
+      padding: 6px 10px 8px;
+      min-height: 36px;
+    }
+
+    .px-btn-icon {
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      padding: 0;
+    }
+
+    .px-input {
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink-brown);
+      background: var(--off-white);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 #DFDACB;
+      padding: 10px 12px;
+      width: 100%;
+      min-height: 44px;
+    }
+    .px-input::placeholder {
+      color: #9C836B;
+    }
+    .px-input-code {
+      font-family: var(--font-display);
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      text-align: center;
+    }
+
+    /* Sprout Lands Pill Toggle */
+    .px-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .px-toggle {
+      width: 54px;
+      height: 28px;
+      background: var(--cocoa-off);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--cocoa-dark);
+      position: relative;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .px-toggle.on {
+      background: var(--sage-on);
+      box-shadow: inset 0 3px 0 var(--sage-hi);
+    }
+    .px-toggle-knob {
+      width: 22px;
+      height: 22px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 2px 0 var(--panel-light),
+        inset 0 -3px 0 var(--panel-lip);
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: transform 0.12s steps(3);
+    }
+    .px-toggle.on .px-toggle-knob {
+      transform: translateX(26px);
+    }
+
+    /* Top Header & Sprout Badge */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--frame-olive);
+      border: 3px solid var(--white);
+      box-shadow: 0 0 0 3px var(--ink-brown);
+      padding: 6px 14px;
+      position: relative;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(16px, 3vw, 22px);
+      color: var(--white);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+      margin: 0;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: var(--off-white);
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conn-pill {
+      font-family: var(--font-display);
+      font-size: 10px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink-brown);
+      background: var(--cocoa-off);
+      display: inline-block;
+    }
+    .status-dot.online { background: var(--sage-on); }
+    .status-dot.demo { background: var(--gold-star); }
+    .status-dot.err { background: var(--terra-err); }
+
+    /* Typography helpers */
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--ink-brown);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meadow-heading {
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--white);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+      margin: 0 0 8px;
+    }
+    .muted {
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    /* ============================================================
+       HOME & MODE SELECTOR
+       ============================================================ */
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .home-grid { grid-template-columns: 1fr; }
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    @media (max-width: 620px) {
+      .mode-grid { grid-template-columns: 1fr; }
+    }
+
+    .mode-card {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -4px 0 var(--panel-lip);
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      font-family: var(--font-body);
+      color: var(--ink-brown);
+    }
+    .mode-card:hover {
+      background: var(--panel-light);
+    }
+    .mode-card.selected {
+      background: #E2F0A9;
+      box-shadow:
+        inset 0 3px 0 #F4FBD3,
+        inset 0 -4px 0 var(--sage-on);
+    }
+    .mode-card.selected::after {
+      content: '✓';
+      font-family: var(--font-display);
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      background: var(--sage-on);
+      color: var(--white);
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .mode-name {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--ink-brown);
+    }
+    .mode-desc {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.25;
+    }
+
+    /* Avatar Picker */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    @media (max-width: 480px) {
+      .avatar-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .avatar-opt {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 -3px 0 var(--panel-lip);
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-brown);
+    }
+    .avatar-opt:hover { background: var(--panel-light); }
+    .avatar-opt.selected {
+      background: var(--sage-hi);
+      box-shadow: inset 0 -3px 0 var(--sage-lip);
+    }
+
+    /* ============================================================
+       LOBBY
+       ============================================================ */
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--frame-olive);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--sage-hi), inset 0 -4px 0 var(--sage-lip);
+      padding: 12px 16px;
+    }
+    .room-code-val {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 6vw, 34px);
+      color: var(--white);
+      text-shadow: 3px 3px 0 var(--ink-brown);
+      letter-spacing: 0.16em;
+    }
+
+    .player-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .player-chip {
+      background: #F2D8B8;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 2px 0 var(--panel-light), inset 0 -3px 0 var(--panel-lip);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .player-chip.is-me {
+      background: #E6F2B0;
+    }
+    .player-name {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-role {
+      font-family: var(--font-display);
+      font-size: 9px;
+      color: var(--ink-soft);
+    }
+    .online-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink-brown);
+      background: var(--sage-on);
+    }
+    .online-dot.off { background: var(--cocoa-off); }
+
+    /* ============================================================
+       GAME HUD & ITO PROMPT
+       ============================================================ */
+    .hud-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--panel-light), inset 0 -4px 0 var(--panel-lip);
+      padding: 10px 14px;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hud-tag {
+      font-family: var(--font-display);
+      font-size: 11px;
+      background: var(--frame-olive);
+      color: var(--white);
+      text-shadow: 1px 1px 0 var(--ink-brown);
+      border: 2px solid var(--ink-brown);
+      padding: 4px 8px;
+    }
+    .hearts-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ito-banner {
+      background: #FCECC9;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 #FFF7E4, inset 0 -4px 0 #DFB67E;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ito-prompt-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-brown);
+    }
+    .ito-scale {
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       CHARACTER PLACER (COLOCADOR DE PERSONAJES EN ORDEN CON ?)
+       ============================================================ */
+    .placer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .order-axis {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--ink-brown);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .order-axis-line {
+      flex: 1;
+      height: 4px;
+      background: var(--ink-brown);
+      margin: 0 10px;
+      position: relative;
+    }
+
+    .order-track {
+      min-height: 224px;
+      background: var(--bg-meadow-deep);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 4px 0 #9EB54C;
+      padding: 14px 12px;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      overflow-x: auto;
+      position: relative;
+      touch-action: pan-x;
+    }
+    .order-track.empty {
+      justify-content: center;
+      align-items: center;
+    }
+    .track-empty-msg {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--ink-brown);
+      text-align: center;
+      padding: 18px;
+      background: var(--panel-fill);
+      border: 3px dashed var(--ink-brown);
+    }
+
+    /* Character Slot Token */
+    .char-token {
+      flex: 0 0 132px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -5px 0 var(--panel-lip);
+      padding: 10px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      user-select: none;
+      transition: transform 0.12s steps(3);
+    }
+    .char-token.draggable {
+      cursor: grab;
+    }
+    .char-token.dragging {
+      opacity: 0.35;
+      transform: scale(0.95);
+    }
+    .char-token.drop-target {
+      background: #E2F0A9;
+    }
+    /* Sprout Lands 4-Corner Selection Brackets on drop target or active reveal */
+    .char-token.drop-target::before,
+    .char-token.just-revealed::before {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border: 3px solid var(--ink-brown);
+      clip-path: polygon(
+        0 0, 18px 0, 18px 6px, 6px 6px, 6px 18px, 0 18px,
+        0 100%, 18px 100%, 18px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 18px), 0 calc(100% - 18px),
+        100% 100%, calc(100% - 18px) 100%, calc(100% - 18px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 18px), 100% calc(100% - 18px),
+        100% 0, calc(100% - 18px) 0, calc(100% - 18px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 18px, 100% 18px
+      );
+      pointer-events: none;
+    }
+
+    .slot-badge {
+      position: absolute;
+      top: -11px;
+      left: 8px;
+      font-family: var(--font-display);
+      font-size: 10px;
+      background: var(--ink-brown);
+      color: var(--white);
+      padding: 2px 6px;
+    }
+    .you-badge {
+      position: absolute;
+      top: -11px;
+      right: 8px;
+      font-family: var(--font-display);
+      font-size: 9px;
+      background: var(--sage-on);
+      color: var(--white);
+      border: 2px solid var(--ink-brown);
+      padding: 1px 5px;
+    }
+
+    .token-name {
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+      max-width: 112px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .token-hint {
+      font-size: 12px;
+      background: var(--off-white);
+      border: 2px solid var(--ink-brown);
+      padding: 2px 6px;
+      max-width: 114px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink-brown);
+    }
+
+    /* Mystery Card (?) & Revealed Card */
+    .mini-card {
+      width: 68px;
+      height: 82px;
+      border: 3px solid var(--ink-brown);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      position: relative;
+      transition: transform 0.25s steps(4);
+    }
+    .mini-card.mystery {
+      background: var(--cocoa-off);
+      color: var(--panel-light);
+      box-shadow: inset 0 3px 0 #968173, inset 0 -4px 0 var(--cocoa-dark);
+      font-size: 30px;
+      text-shadow: 2px 2px 0 var(--ink-brown);
+    }
+    .mini-card.revealed-ok {
+      background: var(--sage-on);
+      color: var(--white);
+      box-shadow: inset 0 3px 0 var(--sage-hi), inset 0 -4px 0 var(--sage-lip);
+      font-size: 26px;
+      text-shadow: 2px 2px 0 var(--ink-brown);
+      animation: cardPop 0.28s steps(4);
+    }
+    .mini-card.revealed-err {
+      background: var(--terra-err);
+      color: var(--white);
+      box-shadow: inset 0 3px 0 var(--terra-hi), inset 0 -4px 0 var(--terra-lip);
+      font-size: 26px;
+      text-shadow: 2px 2px 0 var(--ink-brown);
+      animation: cardShake 0.32s steps(4);
+    }
+    .verdict-pip {
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--white);
+    }
+    .verdict-pip.ok { background: var(--sage-lip); }
+    .verdict-pip.err { background: var(--terra-lip); }
+
+    @keyframes cardPop {
+      0% { transform: scaleY(0.2); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes cardShake {
+      0% { transform: translateX(-5px); }
+      33% { transform: translateX(5px); }
+      66% { transform: translateX(-3px); }
+      100% { transform: translateX(0); }
+    }
+
+    .token-controls {
+      display: flex;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .nudge-btn {
+      width: 30px;
+      height: 28px;
+      background: var(--panel-light);
+      border: 2px solid var(--ink-brown);
+      box-shadow: inset 0 -2px 0 var(--panel-lip);
+      color: var(--ink-brown);
+      font-family: var(--font-display);
+      font-size: 11px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .nudge-btn:hover:not(:disabled) { background: var(--white); }
+    .nudge-btn:active:not(:disabled) { background: var(--panel-pressed); transform: translateY(1px); }
+    .nudge-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Unplaced Bench */
+    .bench-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .bench-pill {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 2px 0 var(--panel-light), inset 0 -3px 0 var(--panel-lip);
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       PERSONAL SECRET HAND TRAY (MI CARTA SECRETA)
+       ============================================================ */
+    .hand-panel {
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -5px 0 var(--panel-lip);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hand-cards-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .secret-card {
+      width: 96px;
+      height: 120px;
+      background: var(--off-white);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 4px 0 var(--white),
+        inset 0 -6px 0 #DFDACB;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .secret-card.hidden-card {
+      background: var(--cocoa-off);
+      box-shadow: inset 0 4px 0 #968173, inset 0 -6px 0 var(--cocoa-dark);
+      color: var(--panel-light);
+    }
+    .secret-card-num {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-brown);
+    }
+    .secret-card.hidden-card .secret-card-num {
+      color: var(--panel-light);
+    }
+    .secret-card-corner {
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+    .secret-card.hidden-card .secret-card-corner {
+      color: #C7B6A8;
+    }
+    .secret-card-state {
+      position: absolute;
+      bottom: 6px;
+      font-family: var(--font-display);
+      font-size: 9px;
+      color: var(--sage-lip);
+    }
+    .secret-card.hidden-card .secret-card-state {
+      color: var(--panel-light);
+    }
+
+    /* Verdict Banner */
+    .verdict-banner {
+      padding: 14px 16px;
+      border: 3px solid var(--ink-brown);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .verdict-banner.win {
+      background: var(--sage-on);
+      color: var(--white);
+      box-shadow: inset 0 3px 0 var(--sage-hi), inset 0 -4px 0 var(--sage-lip);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+    }
+    .verdict-banner.lose {
+      background: var(--terra-err);
+      color: var(--white);
+      box-shadow: inset 0 3px 0 var(--terra-hi), inset 0 -4px 0 var(--terra-lip);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+    }
+
+    /* Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -55%) rotate(-2deg) scale(1.05);
+      opacity: 0.94;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink-brown);
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 11px;
+      padding: 10px 16px;
+      border: 3px solid var(--panel-light);
+      z-index: 9998;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(107, 76, 53, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 9000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .col-gap { display: flex; flex-direction: column; gap: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="meadow-shell">
+    <div class="meadow-canvas">
+      <div class="app-wrap">
+        <!-- HEADER -->
+        <header class="top-bar">
+          <div class="brand-badge">
+            <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="5" y="7" width="2" height="4" fill="#6B4C35"/>
+              <rect x="2" y="3" width="3" height="3" fill="#FFFFFF"/>
+              <rect x="7" y="2" width="3" height="3" fill="#FFFFFF"/>
+              <rect x="4" y="5" width="4" height="2" fill="#E9C9A1"/>
+              <rect x="3" y="4" width="1" height="1" fill="#95B454"/>
+              <rect x="8" y="3" width="1" height="1" fill="#95B454"/>
+            </svg>
+            <div>
+              <h1 class="brand-title">BAYERGAME</h1>
+              <span class="brand-sub">CARTAS &amp; ORDEN PIXEL</span>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <div class="conn-pill" id="connPill" title="Estado de sincronización">
+              <span class="status-dot" id="connDot"></span>
+              <span id="connLabel">CONECTANDO</span>
+            </div>
+            <button class="px-btn px-btn-icon" id="btnSound" title="Sonido 8-bit" aria-label="Activar o silenciar sonido"></button>
+            <button class="px-btn px-btn-icon" id="btnHelp" title="Cómo jugar" aria-label="Cómo jugar">
+              <span style="font-family:var(--font-display);font-size:16px;">?</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- SCREEN 1: HOME (CREATE OR JOIN ROOM) -->
+        <main id="screenHome" class="col-gap">
+          <div class="home-grid">
+            <!-- CREATE ROOM -->
+            <section class="px-panel col-gap">
+              <h2 class="sec-title">CREAR SALA NUEVA</h2>
+              <div>
+                <label class="muted" for="hostNameInput">Tu nombre de jugador</label>
+                <input id="hostNameInput" class="px-input" maxlength="16" placeholder="Ej: Juani" />
+              </div>
+
+              <div>
+                <div class="muted">Elegí tu personaje</div>
+                <div class="avatar-grid" id="hostAvatarGrid"></div>
+              </div>
+
+              <div>
+                <div class="muted">Elegí el modo de juego</div>
+                <div class="mode-grid" id="homeModeGrid"></div>
+              </div>
+
+              <div class="row-gap" style="justify-content: space-between;">
+                <label class="px-toggle-wrap" id="homeHostOnlyWrap">
+                  <button type="button" class="px-toggle" id="homeHostOnlyToggle" aria-pressed="false">
+                    <span class="px-toggle-knob"></span>
+                  </button>
+                  <span style="font-size:14px;font-weight:600;">Solo anfitrión ordena</span>
+                </label>
+
+                <button class="px-btn px-btn-primary" id="btnCreateRoom">CREAR SALA ▶</button>
+              </div>
+            </section>
+
+            <!-- JOIN ROOM -->
+            <section class="px-panel col-gap">
+              <h2 class="sec-title">UNIRSE A UNA SALA</h2>
+              <div>
+                <label class="muted" for="joinCodeInput">Código de sala (4 letras)</label>
+                <input id="joinCodeInput" class="px-input px-input-code" maxlength="6" placeholder="ABCD" />
+              </div>
+              <div>
+                <label class="muted" for="joinNameInput">Tu nombre de jugador</label>
+                <input id="joinNameInput" class="px-input" maxlength="16" placeholder="Ej: Sofi" />
+              </div>
+              <div>
+                <div class="muted">Elegí tu personaje</div>
+                <div class="avatar-grid" id="joinAvatarGrid"></div>
+              </div>
+              <button class="px-btn px-btn-gold" id="btnJoinRoom" style="width:100%;">ENTRAR A LA SALA</button>
+
+              <div class="px-panel-inset" style="margin-top:auto;">
+                <div style="font-family:var(--font-display);font-size:11px;margin-bottom:4px;">¿QUERÉS PROBAR SOLO?</div>
+                <div class="muted" style="font-size:13px;margin-bottom:8px;">Podés abrir 2 pestañas en esta compu y probar el multijugador al instante.</div>
+                <button class="px-btn px-btn-sm" id="btnToggleDemo" style="width:100%;">USAR MODO PRUEBA LOCAL</button>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- SCREEN 2: LOBBY -->
+        <section id="screenLobby" class="col-gap hidden">
+          <div class="room-code-box">
+            <div>
+              <div style="font-family:var(--font-display);font-size:10px;color:var(--off-white);">CÓDIGO DE SALA</div>
+              <div class="room-code-val" id="lobbyRoomCode">----</div>
+            </div>
+            <div class="row-gap">
+              <button class="px-btn px-btn-sm" id="btnCopyCode">COPIAR CÓDIGO</button>
+              <button class="px-btn px-btn-sm px-btn-gold" id="btnCopyLink">COPIAR LINK</button>
+              <button class="px-btn px-btn-sm px-btn-danger" id="btnLeaveLobby">SALIR</button>
+            </div>
+          </div>
+
+          <div class="px-panel col-gap">
+            <div class="row-gap" style="justify-content:space-between;">
+              <h2 class="sec-title" style="margin:0;">JUGADORES INSCRITOS (<span id="lobbyPlayerCount">0</span>)</h2>
+              <span class="hud-tag" id="lobbyModeBadge">MODO LIBRE</span>
+            </div>
+            <div class="player-list" id="lobbyPlayerList"></div>
+          </div>
+
+          <!-- Host controls in Lobby -->
+          <div class="px-panel col-gap" id="lobbyHostControls">
+            <h2 class="sec-title" style="margin:0;">CONFIGURACIÓN DE LA PARTIDA</h2>
+            <div class="mode-grid" id="lobbyModeGrid"></div>
+
+            <div class="row-gap" style="justify-content:space-between;">
+              <label class="px-toggle-wrap">
+                <button type="button" class="px-toggle" id="lobbyHostOnlyToggle" aria-pressed="false">
+                  <span class="px-toggle-knob"></span>
+                </button>
+                <span style="font-size:14px;font-weight:600;">Solo anfitrión puede arrastrar personajes</span>
+              </label>
+
+              <div class="row-gap" id="mindOptionsWrap">
+                <label class="px-toggle-wrap">
+                  <button type="button" class="px-toggle" id="lobbyProgressiveToggle" aria-pressed="true">
+                    <span class="px-toggle-knob"></span>
+                  </button>
+                  <span style="font-size:14px;font-weight:600;">Cartas progresivas (Nvl N = N cartas)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="row-gap" style="justify-content:flex-end;margin-top:4px;">
+              <button class="px-btn px-btn-primary" id="btnDealStart">REPARTIR CARTAS Y EMPEZAR ▶</button>
+            </div>
+          </div>
+
+          <div class="px-panel hidden" id="lobbyGuestWait" style="text-align:center;">
+            <div style="font-family:var(--font-display);font-size:13px;">ESPERANDO AL ANFITRIÓN...</div>
+            <div class="muted" style="margin-top:4px;">En cuanto reparta las cartas va a aparecer tu número secreto acá.</div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: GAME TABLE -->
+        <section id="screenGame" class="col-gap hidden">
+          <!-- HUD -->
+          <div class="hud-strip">
+            <div class="hud-group">
+              <span class="hud-tag" id="gameRoomTag">SALA ----</span>
+              <span class="hud-tag" id="gameModeTag">LIBRE</span>
+              <span class="hud-tag hidden" id="gameLevelTag">NIVEL 1</span>
+              <div class="hearts-row hidden" id="gameLivesRow" title="Vidas restantes"></div>
+              <button class="px-btn px-btn-sm px-btn-gold hidden" id="btnUseShuriken" title="Descartar y revelar la carta más baja de cada jugador">★ ESTRELLA (<span id="shurikenCount">1</span>)</button>
+            </div>
+
+            <div class="hud-group">
+              <label class="px-toggle-wrap hidden" id="gameHostLockWrap" title="Bloquear o permitir que todos reordenen">
+                <button type="button" class="px-toggle" id="gameHostLockToggle" aria-pressed="false">
+                  <span class="px-toggle-knob"></span>
+                </button>
+                <span style="font-size:12px;font-weight:700;">Solo anfitrión</span>
+              </label>
+              <button class="px-btn px-btn-sm" id="btnBackLobby">LOBBY</button>
+            </div>
+          </div>
+
+          <!-- ITO PROMPT BANNER -->
+          <div class="ito-banner hidden" id="itoBanner">
+            <div style="flex:1;min-width:220px;">
+              <div style="font-family:var(--font-display);font-size:10px;color:var(--ink-soft);">CONSIGNA DE LA RONDA</div>
+              <div class="ito-prompt-text" id="itoPromptText">...</div>
+              <div class="ito-scale">1 = MÍNIMO &nbsp;◀────────▶&nbsp; 100 = MÁXIMO</div>
+            </div>
+            <div class="row-gap hidden" id="itoHostBtns">
+              <button class="px-btn px-btn-sm" id="btnRandomPrompt">SORTEAR OTRA</button>
+              <button class="px-btn px-btn-sm" id="btnCustomPrompt">ESCRIBIR</button>
+            </div>
+          </div>
+
+          <!-- VERDICT BANNER (VISIBLE WHEN ALL REVEALED) -->
+          <div class="verdict-banner hidden" id="verdictBanner">
+            <div>
+              <div style="font-family:var(--font-display);font-size:15px;" id="verdictTitle">¡SINCRONÍA PERFECTA!</div>
+              <div style="font-size:14px;margin-top:2px;" id="verdictSub">Todas las cartas quedaron en orden ascendente.</div>
+            </div>
+            <div class="row-gap" id="verdictHostActions">
+              <button class="px-btn px-btn-gold" id="btnNextRound">SIGUIENTE RONDA ▶</button>
+            </div>
+          </div>
+
+          <!-- CHARACTER PLACER (COLOCADOR DE PERSONAJES EN ORDEN CON INCÓGNITA) -->
+          <div class="px-panel">
+            <div class="placer-header">
+              <div>
+                <h2 class="sec-title" style="margin:0;">COLOCADOR DE PERSONAJES</h2>
+                <div class="muted" id="placerSubtitle">Arrastrá los personajes o usá ◀ ▶ para ordenarlos de menor a mayor antes de revelar.</div>
+              </div>
+              <div class="row-gap" id="hostRevealActions">
+                <button class="px-btn px-btn-sm" id="btnPlaceAll">COLOCAR TODOS</button>
+                <button class="px-btn px-btn-sm px-btn-gold" id="btnRevealOne">REVELAR 1x1</button>
+                <button class="px-btn px-btn-sm px-btn-primary" id="btnRevealAll">REVELAR TODAS</button>
+              </div>
+            </div>
+
+            <div class="order-axis">
+              <span>1 · MENOR</span>
+              <div class="order-axis-line"></div>
+              <span>MAYOR · 100</span>
+            </div>
+
+            <div class="order-track" id="orderTrack"></div>
+
+            <!-- Unplaced bench -->
+            <div id="benchWrap" class="hidden" style="margin-top:12px;">
+              <div style="font-family:var(--font-display);font-size:11px;color:var(--ink-soft);margin-bottom:6px;">SIN COLOCAR TODAVÍA:</div>
+              <div class="bench-row" id="benchRow"></div>
+            </div>
+          </div>
+
+          <!-- MY SECRET HAND -->
+          <div class="hand-panel">
+            <div class="row-gap" style="justify-content:space-between;">
+              <div>
+                <h2 class="sec-title" style="margin:0;">TU CARTA SECRETA</h2>
+                <div class="muted" style="font-size:13px;">Solo vos ves este número. Tocá la carta para taparla si alguien mira tu pantalla.</div>
+              </div>
+              <button class="px-btn px-btn-sm" id="btnTogglePrivacy">OCULTAR</button>
+            </div>
+
+            <div class="hand-cards-row" id="myHandRow"></div>
+
+            <!-- ITO HINT INPUT -->
+            <div class="row-gap hidden" id="itoHintWrap">
+              <input id="itoHintInput" class="px-input" maxlength="28" placeholder="Escribí tu pista sin decir el número (ej: Café con leche)" style="flex:1;min-width:200px;" />
+              <button class="px-btn px-btn-sm px-btn-primary" id="btnSaveHint">GUARDAR PISTA</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP / RULES MODAL (sin exponer credenciales ni URLs) -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="px-panel modal-box col-gap">
+      <div class="row-gap" style="justify-content:space-between;">
+        <h2 class="sec-title" style="margin:0;">CÓMO JUGAR BAYERGAME</h2>
+        <button class="px-btn px-btn-icon" id="btnCloseHelp" aria-label="Cerrar">×</button>
+      </div>
+      <div class="col-gap" style="font-size:14px;">
+        <div><strong>1. Creá o unite a una sala:</strong> elegí tu personaje pixel art y compartí el código de 4 letras.</div>
+        <div><strong>2. Recibí tu carta secreta:</strong> cada jugador ve su número del 1 al 100 solo en su celular.</div>
+        <div><strong>3. Ordenen los personajes (?):</strong> arrastren las fichas o usen ◀ ▶ de menor a mayor con las cartas ocultas.</div>
+        <div><strong>4. Revelen con suspenso:</strong> el anfitrión revela 1x1 o todas juntas para ver si lograron sincronía perfecta.</div>
+      </div>
+      <div class="row-gap" style="justify-content:flex-end;">
+        <button class="px-btn px-btn-primary" id="btnOkHelp">ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       1. CONSTANTS, PIXEL AVATARS & ITO PROMPTS
+       ============================================================ */
+    const DEFAULT_SUPABASE_URL = 'https://zkugoupfjbtuyrzounfd.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_LMIYjXqo--wg8H3RI9rGEg_qxrIfMgP';
+
+    const GAME_MODES = [
+      {
+        id: 'libre',
+        name: 'Libre',
+        desc: '1 carta (1-100) por jugador. Ordenan con ? y revelan sin presión.'
+      },
+      {
+        id: 'the_mind',
+        name: 'The Mind',
+        desc: 'En silencio, con vidas, estrellas y niveles progresivos.'
+      },
+      {
+        id: 'ito',
+        name: 'Ito · Pistas',
+        desc: '1 carta + consigna temática para dar pistas sin decir el número.'
+      }
+    ];
+
+    const ITO_PROMPTS = [
+      'Poder de un animal en una pelea (1 hormiga · 100 T-Rex)',
+      'Cosas que llevarías a una isla desierta',
+      'Comidas ideales para un domingo en familia',
+      'Nivel de vergüenza al tropezarte en público',
+      'Superpoderes más útiles para la vida diaria',
+      'Películas o series para ver un día de lluvia',
+      'Regalos de cumpleaños (1 horrible · 100 increíble)',
+      'Objetos que salvarías si se inunda tu casa',
+      'Plan de viernes a la noche (1 aburrido · 100 épico)',
+      'Excusas para llegar tarde al trabajo o facultad',
+      'Sabores de helado (1 intomable · 100 glorioso)',
+      'Personajes de ficción que te defenderían en un apocalipsis',
+      'Sonidos molestos (1 suave · 100 insoportable)',
+      'Lugares para una primera cita',
+      'Cosas que dan miedo a las 3 de la mañana',
+      'Deportes más difíciles de aprender desde cero',
+      'Inventos más importantes de la historia humana',
+      'Tareas domésticas (1 relajante · 100 tortura)'
+    ];
+
+    // 12 Crisp Pixel-Art Avatars (12x12 SVG grid, Sprout Lands cozy palette)
+    const AVATARS = [
+      {
+        id: 'sprout', label: 'Brote',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="2" height="2" fill="#95B454"/><rect x="7" y="1" width="2" height="2" fill="#95B454"/>
+          <rect x="5" y="2" width="2" height="2" fill="#6B4C35"/>
+          <rect x="3" y="4" width="6" height="6" fill="#C5DA6F"/><rect x="2" y="5" width="8" height="4" fill="#C5DA6F"/>
+          <rect x="3" y="3" width="6" height="1" fill="#6B4C35"/><rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
+          <rect x="2" y="4" width="1" height="6" fill="#6B4C35"/><rect x="9" y="4" width="1" height="6" fill="#6B4C35"/>
+          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
+          <rect x="3" y="8" width="1" height="1" fill="#E8927C"/><rect x="8" y="8" width="1" height="1" fill="#E8927C"/>
+        </svg>`
+      },
+      {
+        id: 'frog', label: 'Ranita',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="3" height="3" fill="#95B454"/><rect x="7" y="2" width="3" height="3" fill="#95B454"/>
+          <rect x="3" y="3" width="1" height="1" fill="#FFFFFF"/><rect x="8" y="3" width="1" height="1" fill="#FFFFFF"/>
+          <rect x="2" y="4" width="8" height="6" fill="#95B454"/>
+          <rect x="3" y="7" width="6" height="2" fill="#E2F0A9"/>
+          <rect x="2" y="2" width="3" height="1" fill="#6B4C35"/><rect x="7" y="2" width="3" height="1" fill="#6B4C35"/>
+          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
+          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
+          <rect x="4" y="6" width="4" height="1" fill="#6B4C35"/>
+          <rect x="2" y="6" width="1" height="1" fill="#E8927C"/><rect x="9" y="6" width="1" height="1" fill="#E8927C"/>
+        </svg>`
+      },
+      {
+        id: 'bunny', label: 'Conejo',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="3" y="1" width="2" height="4" fill="#F7F9F0"/><rect x="7" y="1" width="2" height="4" fill="#F7F9F0"/>
+          <rect x="4" y="2" width="1" height="2" fill="#E8927C"/><rect x="7" y="2" width="1" height="2" fill="#E8927C"/>
+          <rect x="2" y="5" width="8" height="5" fill="#F7F9F0"/>
+          <rect x="2" y="4" width="1" height="6" fill="#6B4C35"/><rect x="9" y="4" width="1" height="6" fill="#6B4C35"/>
+          <rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
+          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
+          <rect x="5" y="8" width="2" height="1" fill="#E8927C"/>
+        </svg>`
+      },
+      {
+        id: 'cat', label: 'Gatito',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="2" height="3" fill="#E5A25D"/><rect x="8" y="2" width="2" height="3" fill="#E5A25D"/>
+          <rect x="2" y="4" width="8" height="6" fill="#F0B97A"/>
+          <rect x="5" y="4" width="2" height="2" fill="#C97E3E"/>
+          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
+          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
+          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
+          <rect x="5" y="8" width="2" height="1" fill="#E8927C"/>
+        </svg>`
+      },
+      {
+        id: 'fox', label: 'Zorro',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="2" height="3" fill="#D96B52"/><rect x="8" y="2" width="2" height="3" fill="#D96B52"/>
+          <rect x="2" y="4" width="8" height="6" fill="#D96B52"/>
+          <rect x="2" y="7" width="3" height="3" fill="#F7F9F0"/><rect x="7" y="7" width="3" height="3" fill="#F7F9F0"/>
+          <rect x="5" y="8" width="2" height="2" fill="#F7F9F0"/>
+          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
+          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
+          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
+          <rect x="5" y="8" width="2" height="1" fill="#6B4C35"/>
+        </svg>`
+      },
+      {
+        id: 'chick', label: 'Pollito',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="5" y="2" width="2" height="2" fill="#F2C14E"/>
+          <rect x="2" y="4" width="8" height="6" fill="#FCE08B"/>
+          <rect x="3" y="3" width="6" height="1" fill="#6B4C35"/><rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
+          <rect x="2" y="4" width="1" height="6" fill="#6B4C35"/><rect x="9" y="4" width="1" height="6" fill="#6B4C35"/>
+          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
+          <rect x="5" y="7" width="2" height="2" fill="#D96B52"/>
+        </svg>`
+      },
+      {
+        id: 'bear', label: 'Osito',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="2" height="2" fill="#A6744F"/><rect x="8" y="2" width="2" height="2" fill="#A6744F"/>
+          <rect x="2" y="4" width="8" height="6" fill="#A6744F"/>
+          <rect x="4" y="7" width="4" height="3" fill="#E9C9A1"/>
+          <rect x="1" y="4" width="1" height="5" fill="#6B4C35"/><rect x="10" y="4" width="1" height="5" fill="#6B4C35"/>
+          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
+          <rect x="4" y="6" width="1" height="1" fill="#6B4C35"/><rect x="7" y="6" width="1" height="1" fill="#6B4C35"/>
+          <rect x="5" y="7" width="2" height="1" fill="#6B4C35"/>
+        </svg>`
+      },
+      {
+        id: 'owl', label: 'Búho',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="8" height="7" fill="#8D6E63"/>
+          <rect x="3" y="4" width="3" height="3" fill="#F6DFC1"/><rect x="6" y="4" width="3" height="3" fill="#F6DFC1"/>
+          <rect x="4" y="5" width="1" height="1" fill="#6B4C35"/><rect x="7" y="5" width="1" height="1" fill="#6B4C35"/>
+          <rect x="5" y="7" width="2" height="1" fill="#F2C14E"/>
+          <rect x="4" y="8" width="4" height="2" fill="#E9C9A1"/>
+          <rect x="2" y="2" width="2" height="1" fill="#6B4C35"/><rect x="8" y="2" width="2" height="1" fill="#6B4C35"/>
+          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
+        </svg>`
+      },
+      {
+        id: 'mushroom', label: 'Honguito',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="8" height="4" fill="#D96B52"/>
+          <rect x="3" y="2" width="6" height="1" fill="#D96B52"/>
+          <rect x="3" y="4" width="2" height="2" fill="#F7F9F0"/><rect x="7" y="3" width="2" height="2" fill="#F7F9F0"/>
+          <rect x="4" y="7" width="4" height="3" fill="#F6DFC1"/>
+          <rect x="5" y="8" width="1" height="1" fill="#6B4C35"/><rect x="7" y="8" width="1" height="1" fill="#6B4C35"/>
+          <rect x="3" y="10" width="6" height="1" fill="#6B4C35"/>
+          <rect x="1" y="4" width="1" height="3" fill="#6B4C35"/><rect x="10" y="4" width="1" height="3" fill="#6B4C35"/>
+        </svg>`
+      },
+      {
+        id: 'shiba', label: 'Perrito',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="2" height="3" fill="#D99B52"/><rect x="8" y="2" width="2" height="3" fill="#D99B52"/>
+          <rect x="2" y="4" width="8" height="6" fill="#E6B26B"/>
+          <rect x="3" y="7" width="6" height="3" fill="#F7F9F0"/>
+          <rect x="4" y="5" width="1" height="1" fill="#F7F9F0"/><rect x="7" y="5" width="1" height="1" fill="#F7F9F0"/>
+          <rect x="4" y="6" width="1" height="1" fill="#6B4C35"/><rect x="7" y="6" width="1" height="1" fill="#6B4C35"/>
+          <rect x="5" y="8" width="2" height="1" fill="#6B4C35"/>
+          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
+        </svg>`
+      },
+      {
+        id: 'bee', label: 'Abejita',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="3" y="2" width="2" height="2" fill="#FFFFFF"/><rect x="7" y="2" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="2" y="4" width="8" height="6" fill="#F2C14E"/>
+          <rect x="2" y="5" width="8" height="1" fill="#6B4C35"/><rect x="2" y="8" width="8" height="1" fill="#6B4C35"/>
+          <rect x="4" y="6" width="1" height="2" fill="#6B4C35"/><rect x="7" y="6" width="1" height="2" fill="#6B4C35"/>
+          <rect x="2" y="10" width="8" height="1" fill="#6B4C35"/>
+        </svg>`
+      },
+      {
+        id: 'snail', label: 'Caracol',
+        svg: `<svg width="40" height="40" viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="6" height="6" fill="#BD8D65"/>
+          <rect x="3" y="4" width="4" height="4" fill="#E9C9A1"/>
+          <rect x="4" y="5" width="2" height="2" fill="#6B4C35"/>
+          <rect x="2" y="8" width="9" height="2" fill="#C5DA6F"/>
+          <rect x="8" y="6" width="2" height="2" fill="#C5DA6F"/>
+          <rect x="9" y="4" width="1" height="2" fill="#6B4C35"/>
+          <rect x="2" y="10" width="9" height="1" fill="#6B4C35"/>
+        </svg>`
+      }
+    ];
+
+    /* ============================================================
+       2. RETRO 8-BIT WEB AUDIO ENGINE (Sprout Lands Cozy SFX)
+       ============================================================ */
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem('sm_sound') !== 'off';
+
+      function getCtx() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function tone(freq, dur = 0.08, type = 'triangle', vol = 0.12, delay = 0) {
+        if (!enabled) return;
+        try {
+          const c = getCtx();
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(vol, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + dur);
+        } catch (_) {}
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          localStorage.setItem('sm_sound', enabled ? 'on' : 'off');
+          if (enabled) tone(523, 0.07);
+          return enabled;
+        },
+        click: () => tone(440, 0.05, 'triangle', 0.1),
+        pick: () => tone(587, 0.06, 'triangle', 0.1),
+        drop: () => { tone(392, 0.05, 'triangle', 0.1); tone(523, 0.07, 'triangle', 0.1, 0.04); },
+        deal: () => { tone(330, 0.06, 'square', 0.05, 0); tone(440, 0.06, 'square', 0.05, 0.06); tone(587, 0.08, 'square', 0.05, 0.12); },
+        ok: () => { tone(523, 0.08, 'triangle', 0.13, 0); tone(659, 0.12, 'triangle', 0.13, 0.07); },
+        fail: () => { tone(240, 0.14, 'sawtooth', 0.09, 0); tone(180, 0.22, 'sawtooth', 0.09, 0.12); },
+        win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, 'triangle', 0.13, i * 0.09)); },
+        shuriken: () => { tone(784, 0.06, 'square', 0.07, 0); tone(1046, 0.12, 'square', 0.07, 0.06); }
+      };
+    })();
+
+    /* ============================================================
+       3. APP STATE & TRANSPORT (Supabase Realtime + Local Demo)
+       ============================================================ */
+    const state = {
+      playerId: localStorage.getItem('sm_player_id') || ('p_' + Math.random().toString(36).slice(2, 10)),
+      playerName: localStorage.getItem('sm_player_name') || '',
+      playerAvatar: localStorage.getItem('sm_player_avatar') || 'sprout',
+      selectedMode: 'libre',
+      homeHostOnly: false,
+      hideMyCards: false,
+      demoMode: new URLSearchParams(location.search).get('demo') === '1',
+      sbUrl: DEFAULT_SUPABASE_URL,
+      sbKey: DEFAULT_SUPABASE_KEY,
+      supabase: null,
+      channel: null,
+      demoBC: null,
+      onlineIds: new Set(),
+      room: null,
+      lastRevealedId: null,
+      isRevealingBatch: false
+    };
+    localStorage.setItem('sm_player_id', state.playerId);
+
+    function initTransport() {
+      if (state.demoMode) {
+        if (!state.demoBC) {
+          state.demoBC = new BroadcastChannel('sprout_mind_demo_v1');
+          state.demoBC.onmessage = (ev) => {
+            if (ev.data?.type === 'room_update' && state.room && ev.data.room.code === state.room.code) {
+              applyRoomUpdate(ev.data.room, ev.data.sfx);
+            }
+          };
+        }
+        setConnStatus('demo', 'MODO LOCAL');
+        return;
+      }
+
+      if (!window.supabase || !state.sbUrl || !state.sbKey) {
+        state.demoMode = true;
+        initTransport();
+        return;
+      }
+
+      try {
+        state.supabase = window.supabase.createClient(state.sbUrl, state.sbKey);
+        setConnStatus('online', 'ONLINE');
+      } catch (e) {
+        console.error(e);
+        setConnStatus('err', 'ERROR');
+      }
+    }
+
+    function setConnStatus(kind, label) {
+      const dot = document.getElementById('connDot');
+      const txt = document.getElementById('connLabel');
+      dot.className = 'status-dot ' + kind;
+      txt.textContent = label;
+    }
+
+    async function dbCreateRoom(roomObj) {
+      if (state.demoMode) {
+        localStorage.setItem('sm_demo_room_' + roomObj.code, JSON.stringify(roomObj));
+        state.demoBC.postMessage({ type: 'room_update', room: roomObj });
+        return roomObj;
+      }
+      const { data, error } = await state.supabase
+        .from('game_rooms')
+        .insert(roomObj)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+
+    async function dbGetRoom(code) {
+      if (state.demoMode) {
+        const raw = localStorage.getItem('sm_demo_room_' + code);
+        return raw ? JSON.parse(raw) : null;
+      }
+      const { data, error } = await state.supabase
+        .from('game_rooms')
+        .select('*')
+        .eq('code', code)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+
+    async function dbUpdateRoom(patch, sfx = null) {
+      if (!state.room) return;
+      const updated = { ...state.room, ...patch, updated_at: new Date().toISOString() };
+      state.room = updated;
+      renderAll();
+
+      if (state.demoMode) {
+        localStorage.setItem('sm_demo_room_' + updated.code, JSON.stringify(updated));
+        state.demoBC.postMessage({ type: 'room_update', room: updated, sfx });
+        if (sfx && Sound[sfx]) Sound[sfx]();
+        return;
+      }
+
+      const { error } = await state.supabase
+        .from('game_rooms')
+        .update({ ...patch, updated_at: updated.updated_at })
+        .eq('code', updated.code);
+
+      if (error) {
+        console.error('Supabase update error:', error);
+        showToast('Error al sincronizar. Reintentando...');
+      } else if (sfx && state.channel) {
+        state.channel.send({ type: 'broadcast', event: 'sfx', payload: { sfx } });
+        if (Sound[sfx]) Sound[sfx]();
+      }
+    }
+
+    function subscribeRoom(code) {
+      unsubscribeRoom();
+      if (state.demoMode) {
+        state.onlineIds = new Set((state.room?.players || []).map(p => p.id));
+        return;
+      }
+
+      const ch = state.supabase.channel('room:' + code, {
+        config: { presence: { key: state.playerId } }
+      });
+
+      ch.on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'game_rooms', filter: 'code=eq.' + code },
+        (payload) => {
+          if (payload.eventType === 'DELETE') {
+            showToast('La sala fue cerrada.');
+            leaveRoom();
+            return;
+          }
+          if (payload.new) {
+            applyRoomUpdate(payload.new);
+          }
+        }
+      );
+
+      ch.on('broadcast', { event: 'sfx' }, ({ payload }) => {
+        if (payload?.sfx && Sound[payload.sfx]) Sound[payload.sfx]();
+      });
+
+      ch.on('presence', { event: 'sync' }, () => {
+        const pres = ch.presenceState();
+        state.onlineIds = new Set(Object.keys(pres));
+        renderAll();
+      });
+
+      ch.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          setConnStatus('online', 'EN VIVO');
+          await ch.track({ playerId: state.playerId, at: Date.now() });
+        }
+      });
+
+      state.channel = ch;
+    }
+
+    function unsubscribeRoom() {
+      if (state.channel && state.supabase) {
+        state.supabase.removeChannel(state.channel);
+        state.channel = null;
+      }
+    }
+
+    function applyRoomUpdate(newRoom, sfx = null) {
+      state.room = newRoom;
+      if (sfx && Sound[sfx]) Sound[sfx]();
+      renderAll();
+    }
+
+    /* ============================================================
+       4. GAME LOGIC HELPERS
+       ============================================================ */
+    function isHost() {
+      return state.room && state.room.host_id === state.playerId;
+    }
+
+    function canDrag() {
+      if (!state.room || state.room.phase === 'finished') return false;
+      if (state.room.host_only_drag && !isHost()) return false;
+      return true;
+    }
+
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function getAvatarSvg(avatarId, size = 40) {
+      const found = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
+      return found.svg.replace(/width="40" height="40"/, `width="${size}" height="${size}"`);
+    }
+
+    function evaluateOrder(room) {
+      const map = new Map(room.cards.map(c => [c.cardId, c]));
+      const results = {};
+      let maxSoFar = -Infinity;
+      let anyErr = false;
+      let revealedCount = 0;
+
+      for (const cid of room.order_ids) {
+        const card = map.get(cid);
+        if (!card) continue;
+        if (card.revealed) {
+          revealedCount++;
+          const ok = card.value >= maxSoFar;
+          results[cid] = ok ? 'ok' : 'err';
+          if (!ok) anyErr = true;
+          if (card.value > maxSoFar) maxSoFar = card.value;
+        }
+      }
+      return {
+        results,
+        anyErr,
+        revealedCount,
+        allRevealed: room.order_ids.length > 0 && revealedCount === room.order_ids.length
+      };
+    }
+
+    async function dealRound({ resetMind = false } = {}) {
+      if (!isHost() || !state.room) return;
+      const room = state.room;
+      const players = room.players || [];
+      if (players.length < 1) {
+        showToast('Necesitás al menos 1 jugador.');
+        return;
+      }
+
+      const settings = { ...(room.settings || { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true }) };
+      if (resetMind) {
+        settings.level = 1;
+        settings.lives = 3;
+        settings.shurikens = 1;
+      }
+
+      const cardsPerPlayer = (room.mode === 'the_mind' && settings.progressive !== false)
+        ? Math.min(settings.level || 1, Math.floor(100 / players.length))
+        : 1;
+
+      const totalNeeded = players.length * cardsPerPlayer;
+      const pool = [];
+      for (let n = 1; n <= 100; n++) pool.push(n);
+      // Fisher-Yates shuffle
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const dealt = [];
+      let idx = 0;
+      for (const p of players) {
+        for (let k = 0; k < cardsPerPlayer; k++) {
+          dealt.push({
+            cardId: 'c_' + p.id + '_' + k + '_' + Math.random().toString(36).slice(2, 6),
+            playerId: p.id,
+            value: pool[idx++],
+            placed: true, // Start directly on the line with ? so players can immediately reorder!
+            revealed: false
+          });
+        }
+      }
+
+      // Shuffle initial visual order on the placer so positions give away zero info
+      const orderIds = dealt.map(c => c.cardId);
+      for (let i = orderIds.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [orderIds[i], orderIds[j]] = [orderIds[j], orderIds[i]];
+      }
+
+      // Clear previous hints
+      const cleanPlayers = players.map(p => ({ ...p, hint: '' }));
+      const promptText = room.mode === 'ito'
+        ? ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)]
+        : '';
+
+      state.lastRevealedId = null;
+      await dbUpdateRoom({
+        phase: 'playing',
+        settings,
+        prompt_text: promptText,
+        players: cleanPlayers,
+        cards: dealt,
+        order_ids: orderIds
+      }, 'deal');
+    }
+
+    async function revealNextOne() {
+      if (!isHost() || !state.room) return;
+      const room = state.room;
+      const cardMap = new Map(room.cards.map(c => [c.cardId, c]));
+      const nextId = room.order_ids.find(cid => {
+        const c = cardMap.get(cid);
+        return c && !c.revealed;
+      });
+      if (!nextId) return;
+
+      const updatedCards = room.cards.map(c => c.cardId === nextId ? { ...c, revealed: true } : c);
+      const nextRoom = { ...room, cards: updatedCards, phase: 'revealing' };
+      const evalRes = evaluateOrder(nextRoom);
+      state.lastRevealedId = nextId;
+
+      let patch = { cards: updatedCards, phase: 'revealing' };
+      let sfx = evalRes.results[nextId] === 'ok' ? 'ok' : 'fail';
+
+      if (evalRes.allRevealed) {
+        patch = applyRoundFinish(nextRoom, evalRes, patch);
+        if (!evalRes.anyErr) sfx = 'win';
+      }
+      await dbUpdateRoom(patch, sfx);
+    }
+
+    async function revealAllStaggered() {
+      if (!isHost() || !state.room || state.isRevealingBatch) return;
+      state.isRevealingBatch = true;
+      try {
+        while (state.room && state.room.phase !== 'finished') {
+          const cardMap = new Map(state.room.cards.map(c => [c.cardId, c]));
+          const remaining = state.room.order_ids.filter(cid => cardMap.get(cid) && !cardMap.get(cid).revealed);
+          if (remaining.length === 0) break;
+          await revealNextOne();
+          if (remaining.length > 1) await new Promise(r => setTimeout(r, 380));
+        }
+      } finally {
+        state.isRevealingBatch = false;
+      }
+    }
+
+    function applyRoundFinish(nextRoom, evalRes, patch) {
+      const settings = { ...(nextRoom.settings || {}) };
+      if (nextRoom.mode === 'the_mind') {
+        if (evalRes.anyErr) {
+          settings.lives = Math.max(0, (settings.lives ?? 3) - 1);
+        } else {
+          settings.level = (settings.level ?? 1) + 1;
+          if (settings.level % 3 === 0) settings.shurikens = (settings.shurikens ?? 0) + 1;
+        }
+      }
+      return { ...patch, phase: 'finished', settings };
+    }
+
+    async function useShuriken() {
+      if (!isHost() || !state.room) return;
+      const settings = { ...(state.room.settings || {}) };
+      if ((settings.shurikens || 0) <= 0) return;
+
+      // Find lowest unrevealed card per player and reveal them
+      const lowestPerPlayer = new Map();
+      for (const c of state.room.cards) {
+        if (c.revealed) continue;
+        const cur = lowestPerPlayer.get(c.playerId);
+        if (!cur || c.value < cur.value) lowestPerPlayer.set(c.playerId, c);
+      }
+      const revealSet = new Set([...lowestPerPlayer.values()].map(c => c.cardId));
+      if (revealSet.size === 0) return;
+
+      settings.shurikens -= 1;
+      const updatedCards = state.room.cards.map(c => revealSet.has(c.cardId) ? { ...c, revealed: true } : c);
+      await dbUpdateRoom({ cards: updatedCards, settings }, 'shuriken');
+      showToast('★ Estrella usada: se reveló la carta más baja de cada jugador.');
+    }
+
+    async function moveCardInOrder(cardId, delta) {
+      if (!canDrag() || !state.room) return;
+      const ids = [...state.room.order_ids];
+      const idx = ids.indexOf(cardId);
+      if (idx === -1) return;
+      const target = idx + delta;
+      if (target < 0 || target >= ids.length) return;
+      [ids[idx], ids[target]] = [ids[target], ids[idx]];
+      await dbUpdateRoom({ order_ids: ids }, 'drop');
+    }
+
+    async function reorderCardToIndex(cardId, targetIndex) {
+      if (!canDrag() || !state.room) return;
+      const ids = state.room.order_ids.filter(id => id !== cardId);
+      const clamped = Math.max(0, Math.min(ids.length, targetIndex));
+      ids.splice(clamped, 0, cardId);
+      const updatedCards = state.room.cards.map(c => c.cardId === cardId ? { ...c, placed: true } : c);
+      await dbUpdateRoom({ order_ids: ids, cards: updatedCards }, 'drop');
+    }
+
+    async function removeCardToBench(cardId) {
+      if (!canDrag() || !state.room) return;
+      const ids = state.room.order_ids.filter(id => id !== cardId);
+      const updatedCards = state.room.cards.map(c => c.cardId === cardId ? { ...c, placed: false } : c);
+      await dbUpdateRoom({ order_ids: ids, cards: updatedCards }, 'click');
+    }
+
+    async function placeAllUnplaced() {
+      if (!isHost() || !state.room) return;
+      const existing = new Set(state.room.order_ids);
+      const added = state.room.cards.filter(c => !existing.has(c.cardId)).map(c => c.cardId);
+      if (added.length === 0) return;
+      const updatedCards = state.room.cards.map(c => ({ ...c, placed: true }));
+      await dbUpdateRoom({ order_ids: [...state.room.order_ids, ...added], cards: updatedCards }, 'drop');
+    }
+
+    /* ============================================================
+       5. POINTER-BASED DRAG & DROP (MOBILE TOUCH + DESKTOP)
+       ============================================================ */
+    let dragState = null;
+
+    function attachDragHandlers(tokenEl, cardId) {
+      tokenEl.addEventListener('pointerdown', (e) => {
+        if (!canDrag()) return;
+        if (e.target.closest('button')) return; // Don't hijack nudge buttons
+        e.preventDefault();
+        Sound.pick();
+
+        const rect = tokenEl.getBoundingClientRect();
+        const ghost = tokenEl.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = rect.width + 'px';
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        document.body.appendChild(ghost);
+
+        tokenEl.classList.add('dragging');
+        dragState = { cardId, ghost, sourceEl: tokenEl, targetIndex: null };
+
+        const onMove = (ev) => {
+          if (!dragState) return;
+          dragState.ghost.style.left = ev.clientX + 'px';
+          dragState.ghost.style.top = ev.clientY + 'px';
+
+          const track = document.getElementById('orderTrack');
+          const tokens = [...track.querySelectorAll('.char-token')];
+          tokens.forEach(t => t.classList.remove('drop-target'));
+
+          let bestIdx = tokens.length - 1;
+          for (let i = 0; i < tokens.length; i++) {
+            const r = tokens[i].getBoundingClientRect();
+            if (ev.clientX < r.left + r.width / 2) {
+              bestIdx = i;
+              break;
+            }
+          }
+          if (tokens[bestIdx]) tokens[bestIdx].classList.add('drop-target');
+          dragState.targetIndex = bestIdx;
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (!dragState) return;
+
+          const { cardId: draggedId, ghost: g, sourceEl, targetIndex } = dragState;
+          g.remove();
+          sourceEl.classList.remove('dragging');
+          document.querySelectorAll('.char-token.drop-target').forEach(t => t.classList.remove('drop-target'));
+          dragState = null;
+
+          if (targetIndex !== null) {
+            reorderCardToIndex(draggedId, targetIndex);
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    /* ============================================================
+       6. RENDERING ENGINE
+       ============================================================ */
+    function renderSoundBtn() {
+      const btn = document.getElementById('btnSound');
+      const on = Sound.isEnabled();
+      btn.innerHTML = on
+        ? `<svg width="20" height="20" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="2" height="4" fill="#6B4C35"/>
+            <rect x="4" y="3" width="2" height="6" fill="#6B4C35"/>
+            <rect x="6" y="2" width="1" height="8" fill="#6B4C35"/>
+            <rect x="8" y="4" width="1" height="4" fill="#95B454"/>
+            <rect x="10" y="3" width="1" height="6" fill="#95B454"/>
+          </svg>`
+        : `<svg width="20" height="20" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="2" height="4" fill="#8A6548"/>
+            <rect x="4" y="3" width="2" height="6" fill="#8A6548"/>
+            <rect x="8" y="4" width="1" height="1" fill="#D96B52"/><rect x="10" y="4" width="1" height="1" fill="#D96B52"/>
+            <rect x="9" y="5" width="1" height="2" fill="#D96B52"/>
+            <rect x="8" y="7" width="1" height="1" fill="#D96B52"/><rect x="10" y="7" width="1" height="1" fill="#D96B52"/>
+          </svg>`;
+    }
+
+    function renderAvatarPickers() {
+      ['hostAvatarGrid', 'joinAvatarGrid'].forEach(gridId => {
+        const el = document.getElementById(gridId);
+        el.innerHTML = AVATARS.map(av => `
+          <button type="button" class="avatar-opt ${state.playerAvatar === av.id ? 'selected' : ''}" data-avatar="${av.id}">
+            ${av.svg}
+            <span>${av.label}</span>
+          </button>
+        `).join('');
+        el.querySelectorAll('.avatar-opt').forEach(btn => {
+          btn.onclick = () => {
+            Sound.click();
+            state.playerAvatar = btn.dataset.avatar;
+            localStorage.setItem('sm_player_avatar', state.playerAvatar);
+            renderAvatarPickers();
+          };
+        });
+      });
+    }
+
+    function renderModeGrid(containerId, currentMode, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = GAME_MODES.map(m => `
+        <button type="button" class="mode-card ${currentMode === m.id ? 'selected' : ''}" data-mode="${m.id}">
+          <span class="mode-name">${m.name}</span>
+          <span class="mode-desc">${m.desc}</span>
+        </button>
+      `).join('');
+      el.querySelectorAll('.mode-card').forEach(btn => {
+        btn.onclick = () => {
+          Sound.click();
+          onSelect(btn.dataset.mode);
+        };
+      });
+    }
+
+    function renderAll() {
+      const sHome = document.getElementById('screenHome');
+      const sLobby = document.getElementById('screenLobby');
+      const sGame = document.getElementById('screenGame');
+
+      if (!state.room) {
+        sHome.classList.remove('hidden');
+        sLobby.classList.add('hidden');
+        sGame.classList.add('hidden');
+        return;
+      }
+
+      if (state.room.phase === 'lobby') {
+        sHome.classList.add('hidden');
+        sLobby.classList.remove('hidden');
+        sGame.classList.add('hidden');
+        renderLobby();
+      } else {
+        sHome.classList.add('hidden');
+        sLobby.classList.add('hidden');
+        sGame.classList.remove('hidden');
+        renderGame();
+      }
+    }
+
+    function renderLobby() {
+      const r = state.room;
+      document.getElementById('lobbyRoomCode').textContent = r.code;
+      document.getElementById('lobbyPlayerCount').textContent = (r.players || []).length;
+      const modeObj = GAME_MODES.find(m => m.id === r.mode) || GAME_MODES[0];
+      document.getElementById('lobbyModeBadge').textContent = 'MODO ' + modeObj.name.toUpperCase();
+
+      const list = document.getElementById('lobbyPlayerList');
+      list.innerHTML = (r.players || []).map(p => {
+        const online = state.demoMode || state.onlineIds.has(p.id) || p.id === state.playerId;
+        const hostBadge = p.id === r.host_id ? '★ ANFITRIÓN' : 'JUGADOR';
+        return `
+          <div class="player-chip ${p.id === state.playerId ? 'is-me' : ''}">
+            <span class="online-dot ${online ? '' : 'off'}" title="${online ? 'Conectado' : 'Desconectado'}"></span>
+            ${getAvatarSvg(p.avatar, 36)}
+            <div style="min-width:0;">
+              <div class="player-name">${escapeHtml(p.name)}</div>
+              <div class="player-role">${hostBadge}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const hostControls = document.getElementById('lobbyHostControls');
+      const guestWait = document.getElementById('lobbyGuestWait');
+
+      if (isHost()) {
+        hostControls.classList.remove('hidden');
+        guestWait.classList.add('hidden');
+        renderModeGrid('lobbyModeGrid', r.mode, async (newMode) => {
+          await dbUpdateRoom({ mode: newMode }, 'click');
+        });
+        setToggleUI('lobbyHostOnlyToggle', !!r.host_only_drag);
+        setToggleUI('lobbyProgressiveToggle', r.settings?.progressive !== false);
+        document.getElementById('mindOptionsWrap').classList.toggle('hidden', r.mode !== 'the_mind');
+      } else {
+        hostControls.classList.add('hidden');
+        guestWait.classList.remove('hidden');
+      }
+    }
+
+    function renderGame() {
+      const r = state.room;
+      const host = isHost();
+      const modeObj = GAME_MODES.find(m => m.id === r.mode) || GAME_MODES[0];
+      const evalRes = evaluateOrder(r);
+      const playersById = new Map((r.players || []).map(p => [p.id, p]));
+      const cardsById = new Map((r.cards || []).map(c => [c.cardId, c]));
+
+      // HUD
+      document.getElementById('gameRoomTag').textContent = 'SALA ' + r.code;
+      document.getElementById('gameModeTag').textContent = modeObj.name.toUpperCase();
+
+      const levelTag = document.getElementById('gameLevelTag');
+      const livesRow = document.getElementById('gameLivesRow');
+      const btnShuriken = document.getElementById('btnUseShuriken');
+
+      if (r.mode === 'the_mind') {
+        levelTag.classList.remove('hidden');
+        levelTag.textContent = 'NIVEL ' + (r.settings?.level ?? 1);
+        livesRow.classList.remove('hidden');
+        const lives = r.settings?.lives ?? 3;
+        livesRow.innerHTML = Array.from({ length: 3 }, (_, i) => heartSvg(i < lives)).join('');
+        btnShuriken.classList.toggle('hidden', !host || r.phase === 'finished');
+        document.getElementById('shurikenCount').textContent = r.settings?.shurikens ?? 0;
+        btnShuriken.disabled = (r.settings?.shurikens ?? 0) <= 0;
+      } else {
+        levelTag.classList.add('hidden');
+        livesRow.classList.add('hidden');
+        btnShuriken.classList.add('hidden');
+      }
+
+      // Host Lock Toggle
+      const lockWrap = document.getElementById('gameHostLockWrap');
+      lockWrap.classList.toggle('hidden', !host);
+      setToggleUI('gameHostLockToggle', !!r.host_only_drag);
+
+      // Ito Prompt
+      const itoBanner = document.getElementById('itoBanner');
+      const itoHintWrap = document.getElementById('itoHintWrap');
+      if (r.mode === 'ito') {
+        itoBanner.classList.remove('hidden');
+        itoHintWrap.classList.remove('hidden');
+        document.getElementById('itoPromptText').textContent = r.prompt_text || 'Consigna libre';
+        document.getElementById('itoHostBtns').classList.toggle('hidden', !host);
+      } else {
+        itoBanner.classList.add('hidden');
+        itoHintWrap.classList.add('hidden');
+      }
+
+      // Subtitle & Host reveal controls
+      const subtitle = document.getElementById('placerSubtitle');
+      if (r.phase === 'finished') {
+        subtitle.textContent = 'Cartas reveladas. Revisá el resultado de la ronda.';
+      } else if (r.host_only_drag && !host) {
+        subtitle.textContent = '🔒 Solo el anfitrión está acomodando los personajes en este momento.';
+      } else {
+        subtitle.textContent = 'Arrastrá los personajes o usá ◀ ▶ para ordenarlos de menor a mayor con su carta en incógnita (?).';
+      }
+
+      const hostReveal = document.getElementById('hostRevealActions');
+      hostReveal.classList.toggle('hidden', !host);
+      const unplacedCards = (r.cards || []).filter(c => !r.order_ids.includes(c.cardId));
+      document.getElementById('btnPlaceAll').classList.toggle('hidden', unplacedCards.length === 0 || r.phase === 'finished');
+      const hasUnrevealed = (r.order_ids || []).some(cid => cardsById.get(cid) && !cardsById.get(cid).revealed);
+      document.getElementById('btnRevealOne').disabled = !hasUnrevealed;
+      document.getElementById('btnRevealAll').disabled = !hasUnrevealed;
+
+      // Verdict Banner
+      const verdictBanner = document.getElementById('verdictBanner');
+      if (r.phase === 'finished') {
+        verdictBanner.classList.remove('hidden');
+        verdictBanner.classList.toggle('win', !evalRes.anyErr);
+        verdictBanner.classList.toggle('lose', evalRes.anyErr);
+        const livesLeft = r.settings?.lives ?? 3;
+        if (!evalRes.anyErr) {
+          document.getElementById('verdictTitle').textContent = '¡SINCRONÍA PERFECTA!';
+          document.getElementById('verdictSub').textContent = r.mode === 'the_mind'
+            ? `Superaron el nivel. Próximo desafío: Nivel ${r.settings?.level ?? 2}.`
+            : 'Todas las cartas quedaron en orden ascendente.';
+        } else {
+          document.getElementById('verdictTitle').textContent = (r.mode === 'the_mind' && livesLeft <= 0)
+            ? 'SIN VIDAS · FIN DE PARTIDA'
+            : '¡EL ORDEN SE ROMPIÓ!';
+          document.getElementById('verdictSub').textContent = r.mode === 'the_mind'
+            ? (livesLeft <= 0 ? 'Se quedaron sin corazones. ¡Pueden reiniciar desde Nivel 1!' : `Perdieron 1 vida. Quedan ${livesLeft} corazones.`)
+            : 'Las cartas en terracota (✗) quedaron fuera de secuencia.';
+        }
+        document.getElementById('verdictHostActions').classList.toggle('hidden', !host);
+        document.getElementById('btnNextRound').textContent = (r.mode === 'the_mind' && livesLeft <= 0)
+          ? 'REINICIAR NIVEL 1 ▶'
+          : 'SIGUIENTE RONDA ▶';
+      } else {
+        verdictBanner.classList.add('hidden');
+      }
+
+      // Render Character Placer Track
+      const track = document.getElementById('orderTrack');
+      const draggableNow = canDrag();
+      if (!r.order_ids || r.order_ids.length === 0) {
+        track.classList.add('empty');
+        track.innerHTML = `<div class="track-empty-msg">Todavía no hay personajes en la línea. Tocá "Colocar" en tu carta para ubicarla con incógnita (?).</div>`;
+      } else {
+        track.classList.remove('empty');
+        track.innerHTML = '';
+        r.order_ids.forEach((cid, idx) => {
+          const card = cardsById.get(cid);
+          if (!card) return;
+          const player = playersById.get(card.playerId) || { name: 'Jugador', avatar: 'sprout', hint: '' };
+          const isMe = card.playerId === state.playerId;
+          const revStatus = evalRes.results[cid]; // 'ok' | 'err' | undefined
+
+          const cardHtml = card.revealed
+            ? `<div class="mini-card ${revStatus === 'err' ? 'revealed-err' : 'revealed-ok'}">
+                <span>${card.value}</span>
+                <span class="verdict-pip ${revStatus === 'err' ? 'err' : 'ok'}">${revStatus === 'err' ? '✗' : '✓'}</span>
+              </div>`
+            : `<div class="mini-card mystery" title="Carta oculta hasta revelar">?</div>`;
+
+          const token = document.createElement('div');
+          token.className = `char-token ${draggableNow ? 'draggable' : ''} ${state.lastRevealedId === cid ? 'just-revealed' : ''}`;
+          token.dataset.cardId = cid;
+          token.innerHTML = `
+            <span class="slot-badge">#${idx + 1}</span>
+            ${isMe ? '<span class="you-badge">TÚ</span>' : ''}
+            ${getAvatarSvg(player.avatar, 42)}
+            <div class="token-name">${escapeHtml(player.name)}</div>
+            ${r.mode === 'ito' && player.hint ? `<div class="token-hint" title="${escapeHtml(player.hint)}">${escapeHtml(player.hint)}</div>` : ''}
+            ${cardHtml}
+            ${draggableNow ? `
+              <div class="token-controls">
+                <button type="button" class="nudge-btn" data-act="left" ${idx === 0 ? 'disabled' : ''} title="Mover a la izquierda">◀</button>
+                <button type="button" class="nudge-btn" data-act="bench" title="Bajar al banco">↓</button>
+                <button type="button" class="nudge-btn" data-act="right" ${idx === r.order_ids.length - 1 ? 'disabled' : ''} title="Mover a la derecha">▶</button>
+              </div>
+            ` : ''}
+          `;
+
+          if (draggableNow) {
+            attachDragHandlers(token, cid);
+            token.querySelector('[data-act="left"]').onclick = () => moveCardInOrder(cid, -1);
+            token.querySelector('[data-act="right"]').onclick = () => moveCardInOrder(cid, 1);
+            token.querySelector('[data-act="bench"]').onclick = () => removeCardToBench(cid);
+          }
+
+          track.appendChild(token);
+        });
+      }
+
+      // Render Unplaced Bench
+      const benchWrap = document.getElementById('benchWrap');
+      const benchRow = document.getElementById('benchRow');
+      if (unplacedCards.length > 0 && r.phase !== 'finished') {
+        benchWrap.classList.remove('hidden');
+        benchRow.innerHTML = '';
+        unplacedCards.forEach(c => {
+          const p = playersById.get(c.playerId) || { name: 'Jugador', avatar: 'sprout' };
+          const pill = document.createElement('div');
+          pill.className = 'bench-pill';
+          pill.innerHTML = `
+            ${getAvatarSvg(p.avatar, 26)}
+            <span>${escapeHtml(p.name)}</span>
+            ${(draggableNow || c.playerId === state.playerId)
+              ? `<button type="button" class="px-btn px-btn-sm px-btn-primary" style="min-height:30px;padding:4px 8px;">COLOCAR ?</button>`
+              : ''}
+          `;
+          const btn = pill.querySelector('button');
+          if (btn) btn.onclick = () => reorderCardToIndex(c.cardId, r.order_ids.length);
+          benchRow.appendChild(pill);
+        });
+      } else {
+        benchWrap.classList.add('hidden');
+      }
+
+      // Render My Secret Hand
+      const myCards = (r.cards || []).filter(c => c.playerId === state.playerId).sort((a, b) => a.value - b.value);
+      const handRow = document.getElementById('myHandRow');
+      document.getElementById('btnTogglePrivacy').textContent = state.hideMyCards ? 'MOSTRAR' : 'OCULTAR';
+
+      if (myCards.length === 0) {
+        handRow.innerHTML = `<div class="muted">No tenés cartas asignadas en esta ronda (espectador).</div>`;
+      } else {
+        handRow.innerHTML = myCards.map(c => {
+          const isPlaced = r.order_ids.includes(c.cardId);
+          return `
+            <div class="secret-card ${state.hideMyCards ? 'hidden-card' : ''}" data-my-card="${c.cardId}" title="Tocá para ocultar o mostrar">
+              <span class="secret-card-corner">${state.hideMyCards ? '?' : c.value}</span>
+              <span class="secret-card-num">${state.hideMyCards ? '?' : c.value}</span>
+              <span class="secret-card-state">${c.revealed ? 'REVELADA' : (isPlaced ? 'EN LÍNEA (?)' : 'EN MANO')}</span>
+            </div>
+          `;
+        }).join('');
+        handRow.querySelectorAll('.secret-card').forEach(el => {
+          el.onclick = () => {
+            Sound.click();
+            state.hideMyCards = !state.hideMyCards;
+            renderGame();
+          };
+        });
+      }
+    }
+
+    function heartSvg(full) {
+      const fill = full ? '#D96B52' : '#7B685B';
+      const hi = full ? '#EE8C74' : '#968173';
+      return `<svg width="24" height="22" viewBox="0 0 11 10" shape-rendering="crispEdges">
+        <rect x="2" y="1" width="2" height="1" fill="#6B4C35"/><rect x="7" y="1" width="2" height="1" fill="#6B4C35"/>
+        <rect x="1" y="2" width="4" height="3" fill="${fill}"/><rect x="6" y="2" width="4" height="3" fill="${fill}"/>
+        <rect x="4" y="3" width="3" height="3" fill="${fill}"/>
+        <rect x="2" y="5" width="7" height="2" fill="${fill}"/>
+        <rect x="3" y="7" width="5" height="1" fill="${fill}"/>
+        <rect x="4" y="8" width="3" height="1" fill="${fill}"/>
+        <rect x="5" y="9" width="1" height="1" fill="#6B4C35"/>
+        <rect x="2" y="2" width="1" height="1" fill="${hi}"/>
+      </svg>`;
+    }
+
+    function setToggleUI(id, isOn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('on', isOn);
+      el.setAttribute('aria-pressed', String(isOn));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    /* ============================================================
+       7. ROOM ACTIONS (CREATE, JOIN, LEAVE)
+       ============================================================ */
+    async function createRoom() {
+      const name = document.getElementById('hostNameInput').value.trim() || 'Anfitrión';
+      state.playerName = name;
+      localStorage.setItem('sm_player_name', name);
+      Sound.click();
+
+      const code = genRoomCode();
+      const newRoom = {
+        code,
+        host_id: state.playerId,
+        mode: state.selectedMode,
+        phase: 'lobby',
+        host_only_drag: state.homeHostOnly,
+        settings: { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true },
+        prompt_text: '',
+        players: [{
+          id: state.playerId,
+          name,
+          avatar: state.playerAvatar,
+          hint: '',
+          joinedAt: Date.now()
+        }],
+        cards: [],
+        order_ids: []
+      };
+
+      try {
+        const created = await dbCreateRoom(newRoom);
+        state.room = created;
+        history.replaceState(null, '', '?sala=' + code + (state.demoMode ? '&demo=1' : ''));
+        subscribeRoom(code);
+        renderAll();
+        showToast('Sala ' + code + ' creada.');
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo crear la sala en Supabase. Revisá tu conexión o probá el Modo Local.');
+      }
+    }
+
+    async function joinRoom(explicitCode = null) {
+      const code = (explicitCode || document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,6}$/.test(code)) {
+        showToast('Ingresá un código de sala válido (4 a 6 letras/números).');
+        return;
+      }
+      const name = document.getElementById('joinNameInput').value.trim() || state.playerName || 'Jugador';
+      state.playerName = name;
+      localStorage.setItem('sm_player_name', name);
+      Sound.click();
+
+      try {
+        const existing = await dbGetRoom(code);
+        if (!existing) {
+          showToast('No encontramos la sala ' + code + '.');
+          return;
+        }
+        state.room = existing;
+        const players = [...(existing.players || [])];
+        const idx = players.findIndex(p => p.id === state.playerId);
+        if (idx === -1) {
+          players.push({
+            id: state.playerId,
+            name,
+            avatar: state.playerAvatar,
+            hint: '',
+            joinedAt: Date.now()
+          });
+          await dbUpdateRoom({ players });
+        } else {
+          players[idx] = { ...players[idx], name, avatar: state.playerAvatar };
+          await dbUpdateRoom({ players });
+        }
+        history.replaceState(null, '', '?sala=' + code + (state.demoMode ? '&demo=1' : ''));
+        subscribeRoom(code);
+        renderAll();
+        showToast('Te uniste a la sala ' + code + '.');
+      } catch (err) {
+        console.error(err);
+        showToast('Error al unirse a la sala.');
+      }
+    }
+
+    function leaveRoom() {
+      unsubscribeRoom();
+      state.room = null;
+      history.replaceState(null, '', state.demoMode ? '?demo=1' : location.pathname);
+      renderAll();
+    }
+
+    /* ============================================================
+       8. EVENT BINDINGS & BOOTSTRAP
+       ============================================================ */
+    function bindEvents() {
+      document.getElementById('btnSound').onclick = () => {
+        Sound.toggle();
+        renderSoundBtn();
+      };
+
+      document.getElementById('btnHelp').onclick = () => {
+        Sound.click();
+        document.getElementById('helpModal').classList.add('open');
+      };
+      document.getElementById('btnCloseHelp').onclick = () => {
+        Sound.click();
+        document.getElementById('helpModal').classList.remove('open');
+      };
+      document.getElementById('btnOkHelp').onclick = () => {
+        Sound.click();
+        document.getElementById('helpModal').classList.remove('open');
+      };
+
+      document.getElementById('btnToggleDemo').onclick = () => {
+        Sound.click();
+        state.demoMode = !state.demoMode;
+        initTransport();
+        document.getElementById('btnToggleDemo').textContent = state.demoMode
+          ? 'VOLVER A MODO ONLINE'
+          : 'USAR MODO PRUEBA LOCAL';
+        showToast(state.demoMode ? 'Modo Local activo: abrí otra pestaña con el mismo link.' : 'Modo Online activo.');
+      };
+
+      document.getElementById('homeHostOnlyToggle').onclick = () => {
+        Sound.click();
+        state.homeHostOnly = !state.homeHostOnly;
+        setToggleUI('homeHostOnlyToggle', state.homeHostOnly);
+      };
+
+      document.getElementById('btnCreateRoom').onclick = createRoom;
+      document.getElementById('btnJoinRoom').onclick = () => joinRoom();
+
+      // Lobby
+      document.getElementById('btnCopyCode').onclick = async () => {
+        Sound.click();
+        if (!state.room) return;
+        await navigator.clipboard?.writeText(state.room.code);
+        showToast('Código ' + state.room.code + ' copiado.');
+      };
+      document.getElementById('btnCopyLink').onclick = async () => {
+        Sound.click();
+        if (!state.room) return;
+        const url = location.origin + location.pathname + '?sala=' + state.room.code + (state.demoMode ? '&demo=1' : '');
+        await navigator.clipboard?.writeText(url);
+        showToast('Link de invitación copiado.');
+      };
+      document.getElementById('btnLeaveLobby').onclick = () => { Sound.click(); leaveRoom(); };
+      document.getElementById('lobbyHostOnlyToggle').onclick = async () => {
+        if (!isHost()) return;
+        Sound.click();
+        await dbUpdateRoom({ host_only_drag: !state.room.host_only_drag });
+      };
+      document.getElementById('lobbyProgressiveToggle').onclick = async () => {
+        if (!isHost()) return;
+        Sound.click();
+        const cur = state.room.settings?.progressive !== false;
+        await dbUpdateRoom({ settings: { ...(state.room.settings || {}), progressive: !cur } });
+      };
+      document.getElementById('btnDealStart').onclick = () => dealRound({ resetMind: true });
+
+      // Game
+      document.getElementById('gameHostLockToggle').onclick = async () => {
+        if (!isHost()) return;
+        Sound.click();
+        await dbUpdateRoom({ host_only_drag: !state.room.host_only_drag });
+      };
+      document.getElementById('btnBackLobby').onclick = async () => {
+        Sound.click();
+        if (isHost()) {
+          await dbUpdateRoom({ phase: 'lobby', cards: [], order_ids: [] });
+        } else {
+          leaveRoom();
+        }
+      };
+      document.getElementById('btnPlaceAll').onclick = placeAllUnplaced;
+      document.getElementById('btnRevealOne').onclick = revealNextOne;
+      document.getElementById('btnRevealAll').onclick = revealAllStaggered;
+      document.getElementById('btnUseShuriken').onclick = useShuriken;
+      document.getElementById('btnNextRound').onclick = () => {
+        const livesLeft = state.room?.settings?.lives ?? 3;
+        dealRound({ resetMind: state.room?.mode === 'the_mind' && livesLeft <= 0 });
+      };
+
+      document.getElementById('btnRandomPrompt').onclick = async () => {
+        if (!isHost()) return;
+        Sound.click();
+        const next = ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)];
+        await dbUpdateRoom({ prompt_text: next });
+      };
+      document.getElementById('btnCustomPrompt').onclick = async () => {
+        if (!isHost()) return;
+        const custom = prompt('Escribí tu consigna personalizada (1 = mínimo, 100 = máximo):', state.room?.prompt_text || '');
+        if (custom && custom.trim()) {
+          await dbUpdateRoom({ prompt_text: custom.trim() }, 'click');
+        }
+      };
+
+      document.getElementById('btnTogglePrivacy').onclick = () => {
+        Sound.click();
+        state.hideMyCards = !state.hideMyCards;
+        renderGame();
+      };
+
+      document.getElementById('btnSaveHint').onclick = async () => {
+        if (!state.room) return;
+        const hint = document.getElementById('itoHintInput').value.trim();
+        const players = (state.room.players || []).map(p => p.id === state.playerId ? { ...p, hint } : p);
+        await dbUpdateRoom({ players }, 'click');
+        showToast('Pista guardada en tu personaje.');
+      };
+    }
+
+    function renderHomeModeGrid() {
+      renderModeGrid('homeModeGrid', state.selectedMode, (m) => {
+        state.selectedMode = m;
+        renderHomeModeGrid();
+      });
+    }
+
+    async function boot() {
+      initTransport();
+      renderSoundBtn();
+      renderAvatarPickers();
+      renderHomeModeGrid();
+
+      document.getElementById('hostNameInput').value = state.playerName;
+      document.getElementById('joinNameInput').value = state.playerName;
+      bindEvents();
+
+      // Check URL ?sala=XXXX for auto-fill or auto-reconnect
+      const params = new URLSearchParams(location.search);
+      const sala = params.get('sala');
+      if (sala) {
+        document.getElementById('joinCodeInput').value = sala.toUpperCase();
+        // Auto-reconnect if player already belongs to that room
+        try {
+          const existing = await dbGetRoom(sala.toUpperCase());
+          if (existing && (existing.players || []).some(p => p.id === state.playerId)) {
+            state.room = existing;
+            subscribeRoom(existing.code);
+            renderAll();
+          }
+        } catch (_) {}
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

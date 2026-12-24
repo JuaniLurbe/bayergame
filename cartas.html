@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://zkugoupfjbtuyrzounfd.supabase.co wss://zkugoupfjbtuyrzounfd.supabase.co; img-src 'self' data:;" />
+  <title>BAYERGAME — Cartas y Orden en Tiempo Real</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      /* Sprout Lands - Cup Nooble Exact Palette */
+      --frame-olive: #98B84E;
+      --bg-meadow: #C5DA6F;
+      --bg-meadow-deep: #B1C85A;
+      --panel-fill: #E9C9A1;
+      --panel-light: #F6DFC1;
+      --panel-hover: #EED4B0;
+      --panel-lip: #BD8D65;
+      --panel-pressed: #CFA076;
+      --ink-brown: #6B4C35;
+      --ink-soft: #8A6548;
+      --sage-on: #95B454;
+      --sage-hi: #B0CE6B;
+      --sage-lip: #74923B;
+      --cocoa-off: #7B685B;
+      --cocoa-dark: #5C4B40;
+      --terra-err: #D96B52;
+      --terra-hi: #EE8C74;
+      --terra-lip: #A94B35;
+      --gold-star: #F2C14E;
+      --gold-hi: #FCE08B;
+      --gold-lip: #C48F28;
+      --white: #FFFFFF;
+      --off-white: #F7F9F0;
+
+      --px: 3px;
+      --font-display: 'Silkscreen', monospace;
+      --font-body: 'Pixelify Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    ::selection {
+      background: var(--sage-on);
+      color: var(--white);
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-meadow-deep);
+      border: 2px solid var(--ink-brown);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--panel-fill);
+      border: 2px solid var(--ink-brown);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--frame-olive);
+      color: var(--ink-brown);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.35;
+      image-rendering: pixelated;
+      overflow-x: hidden;
+    }
+
+    /* Outer Meadow Frame (faithful to Sprout Lands showcase border) */
+    .meadow-shell {
+      min-height: 100dvh;
+      padding: 10px;
+      background: var(--frame-olive);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meadow-canvas {
+      flex: 1;
+      background: var(--bg-meadow);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 0 0 3px #D4E686;
+      padding: 14px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 960px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ============================================================
+       PIXEL ART PRIMITIVES (Sprout Lands Bevels & Chamfers)
+       ============================================================ */
+    .px-panel {
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -5px 0 var(--panel-lip);
+      padding: 16px;
+      position: relative;
+    }
+
+    .px-panel-inset {
+      background: #DFBC91;
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-lip),
+        inset 0 -2px 0 var(--panel-light);
+      padding: 12px;
+    }
+
+    .px-btn {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink-brown);
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -4px 0 var(--panel-lip);
+      padding: 10px 16px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      user-select: none;
+      transition: transform 0.06s steps(2);
+      min-height: 44px;
+    }
+    .px-btn:hover:not(:disabled) {
+      background: var(--panel-hover);
+    }
+    .px-btn:active:not(:disabled) {
+      background: var(--panel-pressed);
+      box-shadow:
+        inset 0 4px 0 var(--panel-lip),
+        inset 0 -2px 0 var(--panel-light);
+      transform: translateY(2px);
+    }
+    .px-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+    .px-btn:focus-visible,
+    .px-input:focus-visible,
+    .px-toggle:focus-visible {
+      outline: 3px dashed var(--ink-brown);
+      outline-offset: 2px;
+    }
+
+    .px-btn-primary {
+      background: var(--sage-on);
+      color: var(--white);
+      text-shadow: 0 2px 0 var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--sage-hi),
+        inset 0 -4px 0 var(--sage-lip);
+    }
+    .px-btn-primary:hover:not(:disabled) {
+      background: #A0C05E;
+    }
+    .px-btn-primary:active:not(:disabled) {
+      background: #84A346;
+      box-shadow: inset 0 4px 0 var(--sage-lip);
+    }
+
+    .px-btn-gold {
+      background: var(--gold-star);
+      color: var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--gold-hi),
+        inset 0 -4px 0 var(--gold-lip);
+    }
+    .px-btn-gold:hover:not(:disabled) {
+      background: #F7CB63;
+    }
+
+    .px-btn-danger {
+      background: var(--terra-err);
+      color: var(--white);
+      text-shadow: 0 2px 0 var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--terra-hi),
+        inset 0 -4px 0 var(--terra-lip);
+    }
+    .px-btn-danger:hover:not(:disabled) {
+      background: #E4785F;
+    }
+
+    .px-btn-sm {
+      font-size: 11px;
+      padding: 6px 10px 8px;
+      min-height: 36px;
+    }
+
+    .px-btn-icon {
+      width: 42px;
+      height: 42px;
+      min-height: 42px;
+      padding: 0;
+    }
+
+    .px-input {
+      font-family: var(--font-body);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--ink-brown);
+      background: var(--off-white);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 #DFDACB;
+      padding: 10px 12px;
+      width: 100%;
+      min-height: 44px;
+    }
+    .px-input::placeholder {
+      color: #9C836B;
+    }
+    .px-input-code {
+      font-family: var(--font-display);
+      font-size: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      text-align: center;
+    }
+
+    /* Sprout Lands Pill Toggle */
+    .px-toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .px-toggle {
+      width: 54px;
+      height: 28px;
+      background: var(--cocoa-off);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--cocoa-dark);
+      position: relative;
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .px-toggle.on {
+      background: var(--sage-on);
+      box-shadow: inset 0 3px 0 var(--sage-hi);
+    }
+    .px-toggle-knob {
+      width: 22px;
+      height: 22px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 2px 0 var(--panel-light),
+        inset 0 -3px 0 var(--panel-lip);
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: transform 0.12s steps(3);
+    }
+    .px-toggle.on .px-toggle-knob {
+      transform: translateX(26px);
+    }
+
+    /* Top Header & Sprout Badge */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--frame-olive);
+      border: 3px solid var(--white);
+      box-shadow: 0 0 0 3px var(--ink-brown);
+      padding: 6px 14px;
+      position: relative;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(16px, 3vw, 22px);
+      color: var(--white);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+      margin: 0;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: var(--off-white);
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .conn-pill {
+      font-family: var(--font-display);
+      font-size: 10px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink-brown);
+      background: var(--cocoa-off);
+      display: inline-block;
+    }
+    .status-dot.online { background: var(--sage-on); }
+    .status-dot.demo { background: var(--gold-star); }
+    .status-dot.err { background: var(--terra-err); }
+
+    /* Typography helpers */
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: 15px;
+      color: var(--ink-brown);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .meadow-heading {
+      font-family: var(--font-display);
+      font-size: 14px;
+      color: var(--white);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+      margin: 0 0 8px;
+    }
+    .muted {
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    /* ============================================================
+       HOME & MODE SELECTOR
+       ============================================================ */
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .home-grid { grid-template-columns: 1fr; }
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    @media (max-width: 560px) {
+      .mode-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card Deck Art Style Selector */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+    @media (max-width: 560px) {
+      .deck-grid { grid-template-columns: 1fr; }
+    }
+    .deck-opt {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--panel-light), inset 0 -4px 0 var(--panel-lip);
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-family: var(--font-body);
+      color: var(--ink-brown);
+      position: relative;
+    }
+    .deck-opt:hover { background: var(--panel-light); }
+    .deck-opt.selected {
+      background: #E2F0A9;
+      box-shadow: inset 0 3px 0 #F4FBD3, inset 0 -4px 0 var(--sage-on);
+    }
+    .deck-opt.selected::after {
+      content: '✓';
+      font-family: var(--font-display);
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      background: var(--sage-on);
+      color: var(--white);
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+    }
+    .deck-thumb {
+      width: 38px;
+      height: 50px;
+      flex-shrink: 0;
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      position: relative;
+    }
+    .deck-thumb-botanico {
+      background: #E7F2B4;
+      box-shadow: inset 0 0 0 3px #95B454;
+      color: #6B4C35;
+    }
+    .deck-thumb-rpg16 {
+      background: #3B446B;
+      box-shadow: inset 0 0 0 3px #F2C14E;
+      color: #FCE08B;
+    }
+    .deck-thumb-popretro {
+      background: #F7D45E;
+      box-shadow: inset 0 0 0 3px #D96B52;
+      color: #6B4C35;
+    }
+
+    .mode-card {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -4px 0 var(--panel-lip);
+      padding: 12px 10px;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+      font-family: var(--font-body);
+      color: var(--ink-brown);
+    }
+    .mode-card:hover {
+      background: var(--panel-light);
+    }
+    .mode-card.selected {
+      background: #E2F0A9;
+      box-shadow:
+        inset 0 3px 0 #F4FBD3,
+        inset 0 -4px 0 var(--sage-on);
+    }
+    .mode-card.selected::after {
+      content: '✓';
+      font-family: var(--font-display);
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 22px;
+      height: 22px;
+      background: var(--sage-on);
+      color: var(--white);
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .mode-name {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--ink-brown);
+    }
+    .mode-desc {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.25;
+    }
+
+    /* Avatar Picker */
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    @media (max-width: 480px) {
+      .avatar-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .avatar-opt {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 -3px 0 var(--panel-lip);
+      padding: 6px 4px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-brown);
+    }
+    .px-avatar-img {
+      display: block;
+      image-rendering: pixelated;
+      border: 2px solid var(--ink-brown);
+      background: #F0D6B4;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .avatar-opt:hover { background: var(--panel-light); }
+    .avatar-opt.selected {
+      background: var(--sage-hi);
+      box-shadow: inset 0 -3px 0 var(--sage-lip);
+    }
+
+    /* ============================================================
+       LOBBY
+       ============================================================ */
+    .room-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--frame-olive);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--sage-hi), inset 0 -4px 0 var(--sage-lip);
+      padding: 12px 16px;
+    }
+    .room-code-val {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 6vw, 34px);
+      color: var(--white);
+      text-shadow: 3px 3px 0 var(--ink-brown);
+      letter-spacing: 0.16em;
+    }
+
+    .player-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .player-chip {
+      background: #F2D8B8;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 2px 0 var(--panel-light), inset 0 -3px 0 var(--panel-lip);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+    }
+    .player-chip.is-me {
+      background: #E6F2B0;
+    }
+    .player-name {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .player-role {
+      font-family: var(--font-display);
+      font-size: 9px;
+      color: var(--ink-soft);
+    }
+    .online-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink-brown);
+      background: var(--sage-on);
+    }
+    .online-dot.off { background: var(--cocoa-off); }
+
+    /* ============================================================
+       GAME HUD & ITO PROMPT
+       ============================================================ */
+    .hud-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--panel-light), inset 0 -4px 0 var(--panel-lip);
+      padding: 10px 14px;
+    }
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hud-tag {
+      font-family: var(--font-display);
+      font-size: 11px;
+      background: var(--frame-olive);
+      color: var(--white);
+      text-shadow: 1px 1px 0 var(--ink-brown);
+      border: 2px solid var(--ink-brown);
+      padding: 4px 8px;
+    }
+    .hearts-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ito-banner {
+      background: #FCECC9;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 #FFF7E4, inset 0 -4px 0 #DFB67E;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ito-prompt-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink-brown);
+    }
+    .ito-scale {
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: var(--ink-soft);
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       CHARACTER PLACER (COLOCADOR DE PERSONAJES EN ORDEN CON ?)
+       ============================================================ */
+    .placer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .order-axis {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--ink-brown);
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+    .order-axis-line {
+      flex: 1;
+      height: 4px;
+      background: var(--ink-brown);
+      margin: 0 10px;
+      position: relative;
+    }
+
+    .order-track {
+      min-height: 224px;
+      background: var(--bg-meadow-deep);
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 4px 0 #9EB54C;
+      padding: 14px 12px;
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      overflow-x: auto;
+      position: relative;
+      touch-action: pan-x;
+    }
+    .order-track.empty {
+      justify-content: center;
+      align-items: center;
+    }
+    .track-empty-msg {
+      font-family: var(--font-display);
+      font-size: 12px;
+      color: var(--ink-brown);
+      text-align: center;
+      padding: 18px;
+      background: var(--panel-fill);
+      border: 3px dashed var(--ink-brown);
+    }
+
+    /* Character Slot Token */
+    .char-token {
+      flex: 0 0 132px;
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -5px 0 var(--panel-lip);
+      padding: 10px 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      user-select: none;
+      transition: transform 0.12s steps(3);
+    }
+    .char-token.draggable {
+      cursor: grab;
+    }
+    .char-token.dragging {
+      opacity: 0.35;
+      transform: scale(0.95);
+    }
+    .char-token.drop-target {
+      background: #E2F0A9;
+    }
+    /* Sprout Lands 4-Corner Selection Brackets on drop target or active reveal */
+    .char-token.drop-target::before,
+    .char-token.just-revealed::before {
+      content: '';
+      position: absolute;
+      inset: -7px;
+      border: 3px solid var(--ink-brown);
+      clip-path: polygon(
+        0 0, 18px 0, 18px 6px, 6px 6px, 6px 18px, 0 18px,
+        0 100%, 18px 100%, 18px calc(100% - 6px), 6px calc(100% - 6px), 6px calc(100% - 18px), 0 calc(100% - 18px),
+        100% 100%, calc(100% - 18px) 100%, calc(100% - 18px) calc(100% - 6px), calc(100% - 6px) calc(100% - 6px), calc(100% - 6px) calc(100% - 18px), 100% calc(100% - 18px),
+        100% 0, calc(100% - 18px) 0, calc(100% - 18px) 6px, calc(100% - 6px) 6px, calc(100% - 6px) 18px, 100% 18px
+      );
+      pointer-events: none;
+    }
+
+    .slot-badge {
+      position: absolute;
+      top: -11px;
+      left: 8px;
+      font-family: var(--font-display);
+      font-size: 10px;
+      background: var(--ink-brown);
+      color: var(--white);
+      padding: 2px 6px;
+    }
+    .you-badge {
+      position: absolute;
+      top: -11px;
+      right: 8px;
+      font-family: var(--font-display);
+      font-size: 9px;
+      background: var(--sage-on);
+      color: var(--white);
+      border: 2px solid var(--ink-brown);
+      padding: 1px 5px;
+    }
+
+    .token-name {
+      font-weight: 700;
+      font-size: 14px;
+      text-align: center;
+      max-width: 112px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .token-hint {
+      font-size: 12px;
+      background: var(--off-white);
+      border: 2px solid var(--ink-brown);
+      padding: 2px 6px;
+      max-width: 114px;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--ink-brown);
+    }
+
+    /* ============================================================
+       ARTISTIC PIXEL CARDS (3 THEMES + DYNAMIC RANGE PALETTES)
+       ============================================================ */
+    .art-card {
+      position: relative;
+      border: 3px solid var(--ink-brown);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      user-select: none;
+    }
+    .art-card.size-mini {
+      width: 78px;
+      height: 100px;
+    }
+    .art-card.size-hand {
+      width: 112px;
+      height: 148px;
+      cursor: pointer;
+    }
+    .art-card.size-hero {
+      width: 196px;
+      height: 264px;
+    }
+
+    .art-card-frame {
+      position: absolute;
+      inset: 4px;
+      border: 2px solid currentColor;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .art-card.size-hero .art-card-frame {
+      inset: 8px;
+      border-width: 3px;
+    }
+    .art-card-corner-tl,
+    .art-card-corner-br {
+      position: absolute;
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1;
+      z-index: 2;
+    }
+    .art-card.size-mini .art-card-corner-tl { top: 5px; left: 6px; font-size: 9px; }
+    .art-card.size-mini .art-card-corner-br { bottom: 5px; right: 6px; font-size: 9px; }
+    .art-card.size-hand .art-card-corner-tl { top: 8px; left: 9px; font-size: 11px; }
+    .art-card.size-hand .art-card-corner-br { bottom: 8px; right: 9px; font-size: 11px; }
+    .art-card.size-hero .art-card-corner-tl { top: 14px; left: 16px; font-size: 16px; }
+    .art-card.size-hero .art-card-corner-br { bottom: 14px; right: 16px; font-size: 16px; }
+
+    .art-card-emblem {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
+    }
+    .art-card-num {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1;
+    }
+    .art-card.size-mini .art-card-num { font-size: 24px; }
+    .art-card.size-hand .art-card-num { font-size: 34px; }
+    .art-card.size-hero .art-card-num { font-size: 56px; }
+
+    .art-card-tier {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+      margin-top: 3px;
+      opacity: 0.9;
+    }
+    .art-card.size-mini .art-card-tier { font-size: 7px; }
+    .art-card.size-hand .art-card-tier { font-size: 9px; }
+    .art-card.size-hero .art-card-tier { font-size: 12px; margin-top: 8px; }
+
+    .art-card-state {
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 8px;
+      z-index: 2;
+      opacity: 0.85;
+    }
+
+    /* Mystery Backs per Theme */
+    .art-card.back-botanico {
+      background:
+        repeating-linear-gradient(45deg, rgba(149,180,84,0.16) 0 6px, transparent 6px 12px),
+        #7B685B;
+      color: #F6DFC1;
+      box-shadow: inset 0 3px 0 #9A8577, inset 0 -5px 0 #59493E;
+    }
+    .art-card.back-rpg16 {
+      background:
+        repeating-linear-gradient(135deg, rgba(242,193,78,0.12) 0 6px, transparent 6px 12px),
+        #353E63;
+      color: #FCE08B;
+      box-shadow: inset 0 0 0 4px #F2C14E, inset 0 0 0 7px #262C47;
+    }
+    .art-card.back-popretro {
+      background:
+        repeating-linear-gradient(45deg, #D96B52 0 8px, #E78267 8px 16px);
+      color: #FFF7D6;
+      box-shadow: inset 0 0 0 4px #F2C14E, inset 0 -5px 0 #A94B35;
+    }
+    .art-card-q {
+      font-family: var(--font-display);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+      line-height: 1;
+      z-index: 2;
+    }
+    .art-card.size-mini .art-card-q { font-size: 26px; }
+    .art-card.size-hand .art-card-q { font-size: 36px; }
+    .art-card.size-hero .art-card-q { font-size: 62px; }
+
+    /* Revealed Verdict Ring */
+    .art-card-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .art-card-wrap.rev-ok .art-card {
+      box-shadow: 0 0 0 3px var(--sage-on);
+      animation: cardPop 0.28s steps(4);
+    }
+    .art-card-wrap.rev-err .art-card {
+      box-shadow: 0 0 0 3px var(--terra-err);
+      animation: cardShake 0.32s steps(4);
+    }
+
+    .verdict-pip {
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      color: var(--white);
+      z-index: 5;
+    }
+    .verdict-pip.ok { background: var(--sage-on); }
+    .verdict-pip.err { background: var(--terra-err); }
+
+    /* ============================================================
+       3-SECOND PROTAGONIST 3D FLIP OVERLAY
+       ============================================================ */
+    .deal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(107, 76, 53, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 20px;
+      z-index: 9500;
+    }
+    .deal-overlay.open {
+      display: flex;
+      animation: overlayFadeIn 0.22s ease-out;
+    }
+    .deal-overlay.closing {
+      animation: overlayFadeOut 0.32s ease-in forwards;
+    }
+    .deal-title {
+      font-family: var(--font-display);
+      font-size: clamp(14px, 4vw, 20px);
+      color: var(--white);
+      text-shadow: 3px 3px 0 var(--ink-brown);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .deal-cards-stage {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      perspective: 1100px;
+    }
+    .flip-scene {
+      width: 196px;
+      height: 264px;
+      perspective: 1100px;
+    }
+    .flip-scene.compact {
+      width: 136px;
+      height: 184px;
+    }
+    .flip-card-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: dealWobble 0.9s steps(6);
+    }
+    .flip-card-3d.flipped {
+      animation: none;
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flip-face .art-card {
+      width: 100%;
+      height: 100%;
+    }
+    .flip-front {
+      transform: rotateY(180deg);
+    }
+    .deal-progress-bar {
+      width: 220px;
+      height: 14px;
+      background: var(--cocoa-dark);
+      border: 3px solid var(--panel-light);
+      overflow: hidden;
+    }
+    .deal-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sage-hi);
+      transition: width 2.9s linear;
+    }
+    .deal-progress-fill.running {
+      width: 100%;
+    }
+
+    @keyframes overlayFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes overlayFadeOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.92); }
+    }
+    @keyframes dealWobble {
+      0% { transform: scale(0.7) rotate(-4deg); }
+      35% { transform: scale(1.04) rotate(3deg); }
+      65% { transform: scale(0.98) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes cardPop {
+      0% { transform: scaleY(0.2); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    @keyframes cardShake {
+      0% { transform: translateX(-5px); }
+      33% { transform: translateX(5px); }
+      66% { transform: translateX(-3px); }
+      100% { transform: translateX(0); }
+    }
+
+    .token-controls {
+      display: flex;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .nudge-btn {
+      width: 30px;
+      height: 28px;
+      background: var(--panel-light);
+      border: 2px solid var(--ink-brown);
+      box-shadow: inset 0 -2px 0 var(--panel-lip);
+      color: var(--ink-brown);
+      font-family: var(--font-display);
+      font-size: 11px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .nudge-btn:hover:not(:disabled) { background: var(--white); }
+    .nudge-btn:active:not(:disabled) { background: var(--panel-pressed); transform: translateY(1px); }
+    .nudge-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Unplaced Bench */
+    .bench-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .bench-pill {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 2px 0 var(--panel-light), inset 0 -3px 0 var(--panel-lip);
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       PERSONAL SECRET HAND TRAY (MI CARTA SECRETA)
+       ============================================================ */
+    .hand-panel {
+      background: var(--panel-fill);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 3px 0 var(--panel-light),
+        inset 0 -5px 0 var(--panel-lip);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hand-cards-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .secret-card {
+      width: 96px;
+      height: 120px;
+      background: var(--off-white);
+      border: 3px solid var(--ink-brown);
+      box-shadow:
+        inset 0 4px 0 var(--white),
+        inset 0 -6px 0 #DFDACB;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+    }
+    .secret-card.hidden-card {
+      background: var(--cocoa-off);
+      box-shadow: inset 0 4px 0 #968173, inset 0 -6px 0 var(--cocoa-dark);
+      color: var(--panel-light);
+    }
+    .secret-card-num {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-brown);
+    }
+    .secret-card.hidden-card .secret-card-num {
+      color: var(--panel-light);
+    }
+    .secret-card-corner {
+      position: absolute;
+      top: 5px;
+      left: 7px;
+      font-family: var(--font-display);
+      font-size: 10px;
+      color: var(--ink-soft);
+    }
+    .secret-card.hidden-card .secret-card-corner {
+      color: #C7B6A8;
+    }
+    .secret-card-state {
+      position: absolute;
+      bottom: 6px;
+      font-family: var(--font-display);
+      font-size: 9px;
+      color: var(--sage-lip);
+    }
+    .secret-card.hidden-card .secret-card-state {
+      color: var(--panel-light);
+    }
+
+    /* Verdict Banner */
+    .verdict-banner {
+      padding: 14px 16px;
+      border: 3px solid var(--ink-brown);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .verdict-banner.win {
+      background: var(--sage-on);
+      color: var(--white);
+      box-shadow: inset 0 3px 0 var(--sage-hi), inset 0 -4px 0 var(--sage-lip);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+    }
+    .verdict-banner.lose {
+      background: var(--terra-err);
+      color: var(--white);
+      box-shadow: inset 0 3px 0 var(--terra-hi), inset 0 -4px 0 var(--terra-lip);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+    }
+
+    /* Drag Ghost */
+    .drag-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -55%) rotate(-2deg) scale(1.05);
+      opacity: 0.94;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink-brown);
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 11px;
+      padding: 10px 16px;
+      border: 3px solid var(--panel-light);
+      z-index: 9998;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(107, 76, 53, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 9000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .row-gap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .col-gap { display: flex; flex-direction: column; gap: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="meadow-shell">
+    <div class="meadow-canvas">
+      <div class="app-wrap">
+        <!-- HEADER -->
+        <header class="top-bar">
+          <div class="brand-badge">
+            <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="5" y="7" width="2" height="4" fill="#6B4C35"/>
+              <rect x="2" y="3" width="3" height="3" fill="#FFFFFF"/>
+              <rect x="7" y="2" width="3" height="3" fill="#FFFFFF"/>
+              <rect x="4" y="5" width="4" height="2" fill="#E9C9A1"/>
+              <rect x="3" y="4" width="1" height="1" fill="#95B454"/>
+              <rect x="8" y="3" width="1" height="1" fill="#95B454"/>
+            </svg>
+            <div>
+              <h1 class="brand-title">BAYERGAME</h1>
+              <span class="brand-sub">CARTAS &amp; ORDEN PIXEL</span>
+            </div>
+          </div>
+
+          <div class="top-actions">
+            <a href="./index.html" class="px-btn px-btn-sm" id="btnBackHub" style="text-decoration:none;">← HUB</a>
+            <div class="conn-pill" id="connPill" title="Estado de sincronización">
+              <span class="status-dot" id="connDot"></span>
+              <span id="connLabel">CONECTANDO</span>
+            </div>
+            <button class="px-btn px-btn-icon" id="btnSound" title="Sonido 8-bit" aria-label="Activar o silenciar sonido"></button>
+            <button class="px-btn px-btn-icon" id="btnHelp" title="Cómo jugar" aria-label="Cómo jugar">
+              <span style="font-family:var(--font-display);font-size:16px;">?</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- SCREEN 1: HOME (CREATE OR JOIN ROOM) -->
+        <main id="screenHome" class="col-gap">
+          <div class="home-grid">
+            <!-- CREATE ROOM -->
+            <section class="px-panel col-gap">
+              <h2 class="sec-title">CREAR SALA NUEVA</h2>
+              <div>
+                <label class="muted" for="hostNameInput">Tu nombre de jugador</label>
+                <input id="hostNameInput" class="px-input" maxlength="16" placeholder="Ej: Juani" />
+              </div>
+
+              <div>
+                <div class="muted">Elegí tu personaje</div>
+                <div class="avatar-grid" id="hostAvatarGrid"></div>
+              </div>
+
+              <div>
+                <div class="muted">Elegí el modo de juego</div>
+                <div class="mode-grid" id="homeModeGrid"></div>
+              </div>
+
+              <div>
+                <div class="muted">Diseño artístico de las cartas</div>
+                <div class="deck-grid" id="homeDeckGrid"></div>
+              </div>
+
+              <div class="row-gap" style="justify-content: space-between;">
+                <label class="px-toggle-wrap" id="homeHostOnlyWrap">
+                  <button type="button" class="px-toggle" id="homeHostOnlyToggle" aria-pressed="false">
+                    <span class="px-toggle-knob"></span>
+                  </button>
+                  <span style="font-size:14px;font-weight:600;">Solo anfitrión ordena</span>
+                </label>
+
+                <button class="px-btn px-btn-primary" id="btnCreateRoom">CREAR SALA ▶</button>
+              </div>
+            </section>
+
+            <!-- JOIN ROOM -->
+            <section class="px-panel col-gap">
+              <h2 class="sec-title">UNIRSE A UNA SALA</h2>
+              <div>
+                <label class="muted" for="joinCodeInput">Código de sala (4 letras)</label>
+                <input id="joinCodeInput" class="px-input px-input-code" maxlength="6" placeholder="ABCD" />
+              </div>
+              <div>
+                <label class="muted" for="joinNameInput">Tu nombre de jugador</label>
+                <input id="joinNameInput" class="px-input" maxlength="16" placeholder="Ej: Sofi" />
+              </div>
+              <div>
+                <div class="muted">Elegí tu personaje</div>
+                <div class="avatar-grid" id="joinAvatarGrid"></div>
+              </div>
+              <button class="px-btn px-btn-gold" id="btnJoinRoom" style="width:100%;">ENTRAR A LA SALA</button>
+
+              <div class="px-panel-inset" style="margin-top:auto;">
+                <div style="font-family:var(--font-display);font-size:11px;margin-bottom:4px;">¿QUERÉS PROBAR SOLO?</div>
+                <div class="muted" style="font-size:13px;margin-bottom:8px;">Podés abrir 2 pestañas en esta compu y probar el multijugador al instante.</div>
+                <button class="px-btn px-btn-sm" id="btnToggleDemo" style="width:100%;">USAR MODO PRUEBA LOCAL</button>
+              </div>
+            </section>
+          </div>
+        </main>
+
+        <!-- SCREEN 2: LOBBY -->
+        <section id="screenLobby" class="col-gap hidden">
+          <div class="room-code-box">
+            <div>
+              <div style="font-family:var(--font-display);font-size:10px;color:var(--off-white);">CÓDIGO DE SALA</div>
+              <div class="room-code-val" id="lobbyRoomCode">----</div>
+            </div>
+            <div class="row-gap">
+              <button class="px-btn px-btn-sm" id="btnCopyCode">COPIAR CÓDIGO</button>
+              <button class="px-btn px-btn-sm px-btn-gold" id="btnCopyLink">COPIAR LINK</button>
+              <button class="px-btn px-btn-sm px-btn-danger" id="btnLeaveLobby">SALIR</button>
+            </div>
+          </div>
+
+          <div class="px-panel col-gap">
+            <div class="row-gap" style="justify-content:space-between;">
+              <h2 class="sec-title" style="margin:0;">JUGADORES INSCRITOS (<span id="lobbyPlayerCount">0</span>)</h2>
+              <span class="hud-tag" id="lobbyModeBadge">MODO LIBRE</span>
+            </div>
+            <div class="player-list" id="lobbyPlayerList"></div>
+          </div>
+
+          <!-- Host controls in Lobby -->
+          <div class="px-panel col-gap" id="lobbyHostControls">
+            <h2 class="sec-title" style="margin:0;">CONFIGURACIÓN DE LA PARTIDA</h2>
+            <div class="mode-grid" id="lobbyModeGrid"></div>
+            <div>
+              <div class="muted">Diseño artístico de las cartas</div>
+              <div class="deck-grid" id="lobbyDeckGrid"></div>
+            </div>
+
+            <div class="row-gap" style="justify-content:space-between;">
+              <label class="px-toggle-wrap">
+                <button type="button" class="px-toggle" id="lobbyHostOnlyToggle" aria-pressed="false">
+                  <span class="px-toggle-knob"></span>
+                </button>
+                <span style="font-size:14px;font-weight:600;">Solo anfitrión puede arrastrar personajes</span>
+              </label>
+
+              <div class="row-gap" id="mindOptionsWrap">
+                <label class="px-toggle-wrap">
+                  <button type="button" class="px-toggle" id="lobbyProgressiveToggle" aria-pressed="true">
+                    <span class="px-toggle-knob"></span>
+                  </button>
+                  <span style="font-size:14px;font-weight:600;">Cartas progresivas (Nvl N = N cartas)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="row-gap" style="justify-content:flex-end;margin-top:4px;">
+              <button class="px-btn px-btn-primary" id="btnDealStart">REPARTIR CARTAS Y EMPEZAR ▶</button>
+            </div>
+          </div>
+
+          <div class="px-panel hidden" id="lobbyGuestWait" style="text-align:center;">
+            <div style="font-family:var(--font-display);font-size:13px;">ESPERANDO AL ANFITRIÓN...</div>
+            <div class="muted" style="margin-top:4px;">En cuanto reparta las cartas va a aparecer tu número secreto acá.</div>
+          </div>
+        </section>
+
+        <!-- SCREEN 3: GAME TABLE -->
+        <section id="screenGame" class="col-gap hidden">
+          <!-- HUD -->
+          <div class="hud-strip">
+            <div class="hud-group">
+              <span class="hud-tag" id="gameRoomTag">SALA ----</span>
+              <span class="hud-tag" id="gameModeTag">LIBRE</span>
+              <span class="hud-tag hidden" id="gameLevelTag">NIVEL 1</span>
+              <div class="hearts-row hidden" id="gameLivesRow" title="Vidas restantes"></div>
+              <button class="px-btn px-btn-sm px-btn-gold hidden" id="btnUseShuriken" title="Descartar y revelar la carta más baja de cada jugador">★ ESTRELLA (<span id="shurikenCount">1</span>)</button>
+            </div>
+
+            <div class="hud-group">
+              <label class="px-toggle-wrap hidden" id="gameHostLockWrap" title="Bloquear o permitir que todos reordenen">
+                <button type="button" class="px-toggle" id="gameHostLockToggle" aria-pressed="false">
+                  <span class="px-toggle-knob"></span>
+                </button>
+                <span style="font-size:12px;font-weight:700;">Solo anfitrión</span>
+              </label>
+              <button class="px-btn px-btn-sm" id="btnBackLobby">LOBBY</button>
+            </div>
+          </div>
+
+          <!-- ITO / MOMENTOS PROMPT BANNER -->
+          <div class="ito-banner hidden" id="itoBanner">
+            <div style="flex:1;min-width:220px;">
+              <div style="font-family:var(--font-display);font-size:10px;color:var(--ink-soft);" id="itoPromptLabel">CONSIGNA DE LA RONDA</div>
+              <div class="ito-prompt-text" id="itoPromptText">...</div>
+              <div class="ito-scale" id="itoScaleText">1 = MÍNIMO &nbsp;◀────────▶&nbsp; 100 = MÁXIMO</div>
+            </div>
+            <div class="row-gap hidden" id="itoHostBtns">
+              <button class="px-btn px-btn-sm" id="btnRandomPrompt">SORTEAR OTRA</button>
+              <button class="px-btn px-btn-sm" id="btnCustomPrompt">ESCRIBIR</button>
+            </div>
+          </div>
+
+          <!-- VERDICT BANNER (VISIBLE WHEN ALL REVEALED) -->
+          <div class="verdict-banner hidden" id="verdictBanner">
+            <div>
+              <div style="font-family:var(--font-display);font-size:15px;" id="verdictTitle">¡SINCRONÍA PERFECTA!</div>
+              <div style="font-size:14px;margin-top:2px;" id="verdictSub">Todas las cartas quedaron en orden ascendente.</div>
+            </div>
+            <div class="row-gap" id="verdictHostActions">
+              <button class="px-btn px-btn-gold" id="btnNextRound">SIGUIENTE RONDA ▶</button>
+            </div>
+          </div>
+
+          <!-- CHARACTER PLACER (COLOCADOR DE PERSONAJES EN ORDEN CON INCÓGNITA) -->
+          <div class="px-panel">
+            <div class="placer-header">
+              <div>
+                <h2 class="sec-title" style="margin:0;">COLOCADOR DE PERSONAJES</h2>
+                <div class="muted" id="placerSubtitle">Arrastrá los personajes o usá ◀ ▶ para ordenarlos de menor a mayor antes de revelar.</div>
+              </div>
+              <div class="row-gap" id="hostRevealActions">
+                <button class="px-btn px-btn-sm" id="btnPlaceAll">COLOCAR TODOS</button>
+                <button class="px-btn px-btn-sm px-btn-gold" id="btnRevealOne">REVELAR 1x1</button>
+                <button class="px-btn px-btn-sm px-btn-primary" id="btnRevealAll">REVELAR TODAS</button>
+              </div>
+            </div>
+
+            <div class="order-axis">
+              <span>1 · MENOR</span>
+              <div class="order-axis-line"></div>
+              <span>MAYOR · 100</span>
+            </div>
+
+            <div class="order-track" id="orderTrack"></div>
+
+            <!-- Unplaced bench -->
+            <div id="benchWrap" class="hidden" style="margin-top:12px;">
+              <div style="font-family:var(--font-display);font-size:11px;color:var(--ink-soft);margin-bottom:6px;">SIN COLOCAR TODAVÍA:</div>
+              <div class="bench-row" id="benchRow"></div>
+            </div>
+          </div>
+
+          <!-- MY SECRET HAND -->
+          <div class="hand-panel">
+            <div class="row-gap" style="justify-content:space-between;">
+              <div>
+                <h2 class="sec-title" style="margin:0;">TU CARTA SECRETA</h2>
+                <div class="muted" style="font-size:13px;">Solo vos ves este número. Tocá la carta para taparla si alguien mira tu pantalla.</div>
+              </div>
+              <button class="px-btn px-btn-sm" id="btnTogglePrivacy">OCULTAR</button>
+            </div>
+
+            <div class="hand-cards-row" id="myHandRow"></div>
+
+            <!-- ITO HINT INPUT -->
+            <div class="row-gap hidden" id="itoHintWrap">
+              <input id="itoHintInput" class="px-input" maxlength="28" placeholder="Escribí tu pista sin decir el número (ej: Café con leche)" style="flex:1;min-width:200px;" />
+              <button class="px-btn px-btn-sm px-btn-primary" id="btnSaveHint">GUARDAR PISTA</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- HELP / RULES MODAL (sin exponer credenciales ni URLs) -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="px-panel modal-box col-gap">
+      <div class="row-gap" style="justify-content:space-between;">
+        <h2 class="sec-title" style="margin:0;">CÓMO JUGAR BAYERGAME</h2>
+        <button class="px-btn px-btn-icon" id="btnCloseHelp" aria-label="Cerrar">×</button>
+      </div>
+      <div class="col-gap" style="font-size:14px;">
+        <div><strong>1. Creá o unite a una sala:</strong> elegí tu personaje pixel art y compartí el código de 4 letras.</div>
+        <div><strong>2. Recibí tu carta secreta:</strong> cada jugador ve su número del 1 al 100 solo en su celular.</div>
+        <div><strong>3. Ordenen los personajes (?):</strong> arrastren las fichas o usen ◀ ▶ de menor a mayor con las cartas ocultas.</div>
+        <div><strong>4. Revelen con suspenso:</strong> el anfitrión revela 1x1 o todas juntas para ver si lograron sincronía perfecta.</div>
+      </div>
+      <div class="row-gap" style="justify-content:flex-end;">
+        <button class="px-btn px-btn-primary" id="btnOkHelp">ENTENDIDO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3-SECOND PROTAGONIST CARD FLIP OVERLAY -->
+  <div class="deal-overlay" id="dealOverlay" aria-live="polite">
+    <div class="deal-title" id="dealOverlayTitle">REPARTIENDO TU CARTA...</div>
+    <div class="deal-cards-stage" id="dealCardsStage"></div>
+    <div class="deal-progress-bar">
+      <div class="deal-progress-fill" id="dealProgressFill"></div>
+    </div>
+    <div class="row-gap">
+      <button type="button" class="px-btn px-btn-sm px-btn-danger" id="btnOverlayHide">TAPAR AHORA (PRIVACIDAD)</button>
+      <button type="button" class="px-btn px-btn-sm" id="btnOverlaySkip">IR A LA MESA ▶</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ============================================================
+       1. CONSTANTS, PIXEL AVATARS & ITO PROMPTS
+       ============================================================ */
+    const DEFAULT_SUPABASE_URL = 'https://zkugoupfjbtuyrzounfd.supabase.co';
+    const DEFAULT_SUPABASE_KEY = 'sb_publishable_LMIYjXqo--wg8H3RI9rGEg_qxrIfMgP';
+
+    const GAME_MODES = [
+      {
+        id: 'momentos',
+        name: 'Momentos (50)',
+        desc: '50 experiencias cronológicas (1 = Recién arranca · 50 = Mitad · 100 = Terminando).'
+      },
+      {
+        id: 'libre',
+        name: 'Libre',
+        desc: '1 carta (1-100) por jugador. Ordenan con ? y revelan sin presión.'
+      },
+      {
+        id: 'the_mind',
+        name: 'The Mind',
+        desc: 'En silencio, con vidas, estrellas y niveles progresivos.'
+      },
+      {
+        id: 'ito',
+        name: 'Ito · Escalas',
+        desc: '1 carta + consigna de escala (1 = Mínimo · 100 = Máximo).'
+      }
+    ];
+
+    const CARD_STYLES = [
+      { id: 'botanico', name: 'Botánico', desc: 'Hojitas y color por rango' },
+      { id: 'rpg16', name: 'RPG 16-bit', desc: 'Gemas y rareza SNES' },
+      { id: 'popretro', name: 'Pop Retro', desc: 'Colores vibrantes arcade' }
+    ];
+
+    const MOMENTOS_PROMPTS = [
+      'Ir al cine',
+      'Hacer un asado con amigos',
+      'Un viaje en avión',
+      'Ir a un recital',
+      'Una primera cita',
+      'Rendir un final en la facultad',
+      'Ir a la playa un domingo de verano',
+      'Salir a bailar (desde la previa hasta volver)',
+      'Ir a ver a tu equipo a la cancha',
+      'Mudarte a una casa nueva',
+      'Un viaje largo en ruta con amigos',
+      'Celebrar tu cumpleaños',
+      'Ir al supermercado a hacer la compra del mes',
+      'Una entrevista de trabajo',
+      'Empezar el gimnasio en enero',
+      'Organizar una fiesta sorpresa',
+      'Ir a acampar a la montaña',
+      'Cocinar una comida elaborada desde cero',
+      'Un día completo de lluvia en casa',
+      'Ir a una boda o casamiento',
+      'Hacer un trámite eterno en un banco u oficina',
+      'Adoptar una mascota y traerla a casa',
+      'Jugar un partido de fútbol 5 con amigos',
+      'Armar las valijas e irse de vacaciones',
+      'Ir al dentista o médico',
+      'Una noche de Navidad en familia',
+      'Aprender a manejar un auto',
+      'Comprar un mueble desarmado y armarlo',
+      'Ir a un parque de diversiones',
+      'Una maratón de tu serie favorita',
+      'Hacer una torta de cumpleaños',
+      'Un corte de luz en todo el barrio',
+      'Ir a una feria o mercado de pulgas',
+      'El primer día de clases o trabajo nuevo',
+      'Preparar y tomar unos mates en la plaza',
+      'Ir a la peluquería a hacerse un cambio de look',
+      'Jugar un partido de truco reñido',
+      'Salir a correr una maratón',
+      'Un fin de semana en una cabaña',
+      'Pedir delivery cuando tenés mucha hambre',
+      'Ir a un karaoke con amigos',
+      'Limpiar a fondo toda la casa un sábado',
+      'Recibir visitas inesperadas en tu casa',
+      'Una salida de bar o boliche en vacaciones',
+      'Esperar un paquete que compraste por internet',
+      'Hacer un picnic al aire libre',
+      'Una noche de insomnio total',
+      'Ir a un museo o exposición',
+      'El último día de vacaciones antes de volver',
+      'Año Nuevo (desde las 20 hs hasta el amanecer)'
+    ];
+
+    const ITO_PROMPTS = [
+      'Poder de un animal en una pelea (1 hormiga · 100 T-Rex)',
+      'Cosas que llevarías a una isla desierta',
+      'Comidas ideales para un domingo en familia',
+      'Nivel de vergüenza al tropezarte en público',
+      'Superpoderes más útiles para la vida diaria',
+      'Películas o series para ver un día de lluvia',
+      'Regalos de cumpleaños (1 horrible · 100 increíble)',
+      'Objetos que salvarías si se inunda tu casa',
+      'Plan de viernes a la noche (1 aburrido · 100 épico)',
+      'Excusas para llegar tarde al trabajo o facultad',
+      'Sabores de helado (1 intomable · 100 glorioso)',
+      'Personajes de ficción que te defenderían en un apocalipsis',
+      'Sonidos molestos (1 suave · 100 insoportable)',
+      'Lugares para una primera cita',
+      'Cosas que dan miedo a las 3 de la mañana',
+      'Deportes más difíciles de aprender desde cero',
+      'Inventos más importantes de la historia humana',
+      'Tareas domésticas (1 relajante · 100 tortura)'
+    ];
+
+    // 12 Crisp Pixel-Art Avatars (12x12 SVG grid, Sprout Lands cozy palette)
+    const AVATARS = [
+      { id: "bayer", label: "Bayer", img: "data:image/png;base64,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" },
+      { id: "bels", label: "Bels", img: "data:image/png;base64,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" },
+      { id: "el_loco_juanma", label: "Juanma", img: "data:image/png;base64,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" },
+      { id: "el_octi", label: "El Octi", img: "data:image/png;base64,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" },
+      { id: "francesco", label: "Francesco", img: "data:image/png;base64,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" },
+      { id: "jlurbe", label: "JLurbe", img: "data:image/png;base64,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" },
+      { id: "octa", label: "Octa", img: "data:image/png;base64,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" },
+      { id: "pipi", label: "Pipi", img: "data:image/png;base64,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" },
+      { id: "sofi_szpy", label: "Sofi Szpy", img: "data:image/png;base64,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" },
+      { id: "tj_dipi", label: "TJ Dipi", img: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAkFBMVEX15s7y1rLy1rHy1rDx1rLx1rHx1rDw1rHq1rzx1bHy1bDx1bDx1a/w1bDry6f1w5j0w5r0w5jnw57ywZjtt47Zso3eo3vLoX7Jjmm8f0u7f0y7f0u9fky7fkutimu1flG7fUu5fEq3eUi1d0eudkqrbkOcdVecbEihZj6MY0aCW0BpSzhfQTBYPC1TOCpQNylCvmInAAAHlklEQVR42n1WibaqOhbkwIscxKuogeDxEoVAmPH//65rJwE9r3t1lgNDdqV27SHxGAt9fO1g/vqPZ/42GB4wO8k8xh1dmqneZmzebjeAIrMVgBAc+PrEzfN8+5xtP+bfmm4kCPnNksYHAHOLhx9M/H8PIu2muJcbgEN+czIkzawgwOxgI8JWP3H99QZgHwyYBWJGMiFlytglPX76YXT6DfCpQWjVNtdykHrSep4neYyiFeS/ZIQL4QeAXQfXqR6naZkGM5aXTC8fbvyS0QtNvOyq5LfPjkKInuzH4fV6TdPUz8sgxX7jwNZMsADWK+d8EB9ScRHTPPR9P87z/FqmEY5M03iMLb5FCD4ADKUvE318xOV47OfphdWH17S8ZoC9evCRh8vmhP9OXs859UWPfD+6yD9Cv7D0OC8wey1YfJiBME+D2BDYW0Yrov9l4uL7cYDoTWA+TfNrmJcFHEAECAjHJGNTI+wzMTyn65dN+MAXlxGOE4PX3I/LaxzGF/DgzbKIIHaF8UbwtviDAguCINWYPE4k2zwPsh8WkIEmM+QY04Dktg5Qjn4C4I6eC5jA9RfIP6ZJcz2N42ggALkMh9gP/V8+eK6KXfExOZLyI1bU+dTLUz6OmR5wO9ILGcewjlYnmNPAmlsKqVEPa2s5jPn1nD+mQffZvMCFZZZxsJU5s8norSlILqH+AjEuU8b5NdOaJ0mW8HzoMz6SKq9lCAIzERlHbjBTjWsNoLPRazkuPSyThF8TM66cJ8RrQV7rbf21f20A5s4nhunc8uQ9eMZPCbf2rwMVhAkZ27lU9N6J5bS9EIBdneuRwinPSU7mrym2mbQzZe8AfBcC3/yRE7rVcJj8yIdBi0zoR3IeCWAwACGL/K0YmAGwFAxAHMfpNOR5XQu4n+UZxhVYGkF4yQPwdzsCCLZaYGsjsj4AIBoynmV5xeH/Q4NEdk4SiRgKeVg7Zci+XFfzTCuwxhbBj2Qmh2V8pAnn8nsYpbwmJ7nI7JFfyIU/UYSZUWT7mMdMx3Y7Dn5jP05z/a1lfqUQXvFNzidk5DXPcqoFSkVi8M8q4q+9gOCCNOcYeXI+UzacYH46pVLk3AK4io5+d2XXa023SnOsnWTnMyGczgaAp/wvF8ed70qJQYTIAWx709q7CeDM+cnZmsF5lnO5i13GmDxgtpiY2wmY7a4IUQyAJIMEpyt39mcEhqdpHK87nUkfZrc2mwmusTOQPDzAIM95VmeZs79maXKWUYxcD+1O+wb42FRcxz5I6M5zSiJrfj4jI0R+RJKgH+zCyG2AtqmuSW1aexjvgiCWYH5Ns0xkVNjn8/WaiXqIjb1JBMfWAWyniy8XzEhkJy5ElqacUFBaUPAhHUAYRnAlWo8UXvhr2JIEBQGbjLzIs5SDis4cAMyiPwbgY2P5fbYgH7L08cjNSNGcMpE/EgIIbCcOo3j3BngfTdZtz48vkkM3CEBtCRfikV8NgMk1qBaH/4eBz2ImUcwpPOBU00I8Hvw6tCIIXA6Yqbs4Zv8DwDbLo0xPSYpkOl9Tkcs2S5K+q9M42sc248MQQsTg4rF/HdFMV2FhWnM74L9uiYkeKn2MAxJiH8MFZn5cQ6HMCj5E3IU7mQvKAyFkW+cZ5fagVH2hlhXs9+j/Pk1bw8iMNP5akzs0nXQwYZCPHvbXM6qrLyuljzaYEHpPpw3mTqpuz163KDh56buBTil9+zejxo7i6Mqq6lt5MRBx5DqxZxqaafUfZ1MW6a5Da/37l3KJSjK51rCvevXTamFo2AOkqQXf7CzbqRT0RN91XW9TMbMlnXVVVQLgdrsp0DiYrCSAbVsN7OF07x8lzFXTDQ/q6c6et0qBwVDe74AoWp0e7EbrbWtb15CEtLoqVddrzp356Zp3VVlWTXenUdxvP3WbRhCSjrr+G+CQ6rbBNMyuOp1nW0eDgk9o0DWwLgrD4qdGSHzamQyHgBAuGhOA3itMVhLhc+uLnvirslO0PHEAwu3ZIiIGAFmwh71ofwzDtq6MYKkwCOiFsoECqiyH+zZut7Iq2yMAQnNOZcFBtO5dq/UDQesu3gWn3vTopZ1SpGHdfdqX91slAwNACbS/tNXdElTIAWAo+e2Zkbaqapq61n1D/ps5ZI+L9uK57WR/0Dd1d+9VAx37uj0a+++20b3WLUZpbO+wLSsjZiE9e8CDAPW9ojc2ToUiBGHttUZkGwzlXiv6PJ9AKFoDgPqLIUB1V2+RQKLX5INGVneNca+wP5W6q/JpR2VcgL1o7j+qbN4AlVKdBgWpafEnLGnJogDJpiwb2BZPQrGZGMcS7yCV8ct8C3VTnfy+6A6Pn4UBIKumKLuyUU98nmVhAGgcWjjQKADcbKJYN3oB+zumWmVgXzaQp+qeTQMCWMYC4Ijd3GvS3qQYTTQWZatb9VNY5zHwuK5/uh5p0SnyZ2MQy597RbGztfa0Ct/vve5WY0SPcJu6RHxUVzt7B3DprO7d83m7WW/JrnzIriiLNbR4eu8a1Q2ISvkBQA1EmQTsu6eV+2nXVQ/ZrAxu5oVCSAigKo0LmIeOhCBqqqLCAFi9XSi73ibcfRUR+YU87yrlKBTFfwDE3BPD47n+bQAAAABJRU5ErkJggg==" },
+    ];
+
+    /* ============================================================
+       2. RETRO 8-BIT WEB AUDIO ENGINE (Sprout Lands Cozy SFX)
+       ============================================================ */
+    const Sound = (() => {
+      let ctx = null;
+      let enabled = localStorage.getItem('sm_sound') !== 'off';
+
+      function getCtx() {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+        return ctx;
+      }
+
+      function tone(freq, dur = 0.08, type = 'triangle', vol = 0.12, delay = 0) {
+        if (!enabled) return;
+        try {
+          const c = getCtx();
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(vol, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + dur);
+        } catch (_) {}
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          localStorage.setItem('sm_sound', enabled ? 'on' : 'off');
+          if (enabled) tone(523, 0.07);
+          return enabled;
+        },
+        click: () => tone(440, 0.05, 'triangle', 0.1),
+        pick: () => tone(587, 0.06, 'triangle', 0.1),
+        drop: () => { tone(392, 0.05, 'triangle', 0.1); tone(523, 0.07, 'triangle', 0.1, 0.04); },
+        deal: () => { tone(330, 0.06, 'square', 0.05, 0); tone(440, 0.06, 'square', 0.05, 0.06); tone(587, 0.08, 'square', 0.05, 0.12); },
+        ok: () => { tone(523, 0.08, 'triangle', 0.13, 0); tone(659, 0.12, 'triangle', 0.13, 0.07); },
+        fail: () => { tone(240, 0.14, 'sawtooth', 0.09, 0); tone(180, 0.22, 'sawtooth', 0.09, 0.12); },
+        win: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.14, 'triangle', 0.13, i * 0.09)); },
+        shuriken: () => { tone(784, 0.06, 'square', 0.07, 0); tone(1046, 0.12, 'square', 0.07, 0.06); }
+      };
+    })();
+
+    /* ============================================================
+       3. APP STATE & TRANSPORT (Supabase Realtime + Local Demo)
+       ============================================================ */
+    const state = {
+      playerId: localStorage.getItem('sm_player_id') || ('p_' + Math.random().toString(36).slice(2, 10)),
+      playerName: localStorage.getItem('sm_player_name') || '',
+      playerAvatar: localStorage.getItem('sm_player_avatar') || 'bayer',
+      selectedMode: 'momentos',
+      selectedCardStyle: 'botanico',
+      homeHostOnly: false,
+      hideMyCards: false,
+      seenRoundId: null,
+      dealTimers: [],
+      demoMode: new URLSearchParams(location.search).get('demo') === '1',
+      sbUrl: DEFAULT_SUPABASE_URL,
+      sbKey: DEFAULT_SUPABASE_KEY,
+      supabase: null,
+      channel: null,
+      demoBC: null,
+      onlineIds: new Set(),
+      room: null,
+      lastRevealedId: null,
+      isRevealingBatch: false
+    };
+    localStorage.setItem('sm_player_id', state.playerId);
+
+    function initTransport() {
+      if (state.demoMode) {
+        if (!state.demoBC) {
+          state.demoBC = new BroadcastChannel('sprout_mind_demo_v1');
+          state.demoBC.onmessage = (ev) => {
+            if (ev.data?.type === 'room_update' && state.room && ev.data.room.code === state.room.code) {
+              applyRoomUpdate(ev.data.room, ev.data.sfx);
+            }
+          };
+        }
+        setConnStatus('demo', 'MODO LOCAL');
+        return;
+      }
+
+      if (!window.supabase || !state.sbUrl || !state.sbKey) {
+        state.demoMode = true;
+        initTransport();
+        return;
+      }
+
+      try {
+        state.supabase = window.supabase.createClient(state.sbUrl, state.sbKey);
+        setConnStatus('online', 'ONLINE');
+      } catch (e) {
+        console.error(e);
+        setConnStatus('err', 'ERROR');
+      }
+    }
+
+    function setConnStatus(kind, label) {
+      const dot = document.getElementById('connDot');
+      const txt = document.getElementById('connLabel');
+      dot.className = 'status-dot ' + kind;
+      txt.textContent = label;
+    }
+
+    async function dbCreateRoom(roomObj) {
+      if (state.demoMode) {
+        localStorage.setItem('sm_demo_room_' + roomObj.code, JSON.stringify(roomObj));
+        state.demoBC.postMessage({ type: 'room_update', room: roomObj });
+        return roomObj;
+      }
+      const { data, error } = await state.supabase
+        .from('game_rooms')
+        .insert(roomObj)
+        .select()
+        .single();
+      if (error) throw error;
+      return data;
+    }
+
+    async function dbGetRoom(code) {
+      if (state.demoMode) {
+        const raw = localStorage.getItem('sm_demo_room_' + code);
+        return raw ? JSON.parse(raw) : null;
+      }
+      const { data, error } = await state.supabase
+        .from('game_rooms')
+        .select('*')
+        .eq('code', code)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    }
+
+    async function dbUpdateRoom(patch, sfx = null) {
+      if (!state.room) return;
+      const updated = { ...state.room, ...patch, updated_at: new Date().toISOString() };
+      state.room = updated;
+      renderAll();
+
+      if (state.demoMode) {
+        localStorage.setItem('sm_demo_room_' + updated.code, JSON.stringify(updated));
+        state.demoBC.postMessage({ type: 'room_update', room: updated, sfx });
+        if (sfx && Sound[sfx]) Sound[sfx]();
+        return;
+      }
+
+      const { error } = await state.supabase
+        .from('game_rooms')
+        .update({ ...patch, updated_at: updated.updated_at })
+        .eq('code', updated.code);
+
+      if (error) {
+        console.error('Supabase update error:', error);
+        showToast('Error al sincronizar. Reintentando...');
+      } else if (sfx && state.channel) {
+        state.channel.send({ type: 'broadcast', event: 'sfx', payload: { sfx } });
+        if (Sound[sfx]) Sound[sfx]();
+      }
+    }
+
+    function subscribeRoom(code) {
+      unsubscribeRoom();
+      if (state.demoMode) {
+        state.onlineIds = new Set((state.room?.players || []).map(p => p.id));
+        return;
+      }
+
+      const ch = state.supabase.channel('room:' + code, {
+        config: { presence: { key: state.playerId } }
+      });
+
+      ch.on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'game_rooms', filter: 'code=eq.' + code },
+        (payload) => {
+          if (payload.eventType === 'DELETE') {
+            showToast('La sala fue cerrada.');
+            leaveRoom();
+            return;
+          }
+          if (payload.new) {
+            applyRoomUpdate(payload.new);
+          }
+        }
+      );
+
+      ch.on('broadcast', { event: 'sfx' }, ({ payload }) => {
+        if (payload?.sfx && Sound[payload.sfx]) Sound[payload.sfx]();
+      });
+
+      ch.on('presence', { event: 'sync' }, () => {
+        const pres = ch.presenceState();
+        state.onlineIds = new Set(Object.keys(pres));
+        renderAll();
+      });
+
+      ch.subscribe(async (status) => {
+        if (status === 'SUBSCRIBED') {
+          setConnStatus('online', 'EN VIVO');
+          await ch.track({ playerId: state.playerId, at: Date.now() });
+        }
+      });
+
+      state.channel = ch;
+    }
+
+    function unsubscribeRoom() {
+      if (state.channel && state.supabase) {
+        state.supabase.removeChannel(state.channel);
+        state.channel = null;
+      }
+    }
+
+    function applyRoomUpdate(newRoom, sfx = null) {
+      state.room = newRoom;
+      if (sfx && Sound[sfx]) Sound[sfx]();
+      renderAll();
+    }
+
+    /* ============================================================
+       4. GAME LOGIC HELPERS
+       ============================================================ */
+    function isHost() {
+      return state.room && state.room.host_id === state.playerId;
+    }
+
+    function canDrag() {
+      if (!state.room || state.room.phase === 'finished') return false;
+      if (state.room.host_only_drag && !isHost()) return false;
+      return true;
+    }
+
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function getAvatarSvg(avatarId, size = 40) {
+      const found = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
+      if (found.img) {
+        return `<img class="px-avatar-img" src="${found.img}" width="${size}" height="${size}" alt="${escapeHtml(found.label)}" />`;
+      }
+      return found.svg.replace(/width="40" height="40"/, `width="${size}" height="${size}"`);
+    }
+
+    function evaluateOrder(room) {
+      const map = new Map(room.cards.map(c => [c.cardId, c]));
+      const results = {};
+      let maxSoFar = -Infinity;
+      let anyErr = false;
+      let revealedCount = 0;
+
+      for (const cid of room.order_ids) {
+        const card = map.get(cid);
+        if (!card) continue;
+        if (card.revealed) {
+          revealedCount++;
+          const ok = card.value >= maxSoFar;
+          results[cid] = ok ? 'ok' : 'err';
+          if (!ok) anyErr = true;
+          if (card.value > maxSoFar) maxSoFar = card.value;
+        }
+      }
+      return {
+        results,
+        anyErr,
+        revealedCount,
+        allRevealed: room.order_ids.length > 0 && revealedCount === room.order_ids.length
+      };
+    }
+
+    function pickNextMomento(settings) {
+      let used = Array.isArray(settings.usedMomentos) ? [...settings.usedMomentos] : [];
+      if (used.length >= MOMENTOS_PROMPTS.length) used = [];
+      const available = [];
+      for (let i = 0; i < MOMENTOS_PROMPTS.length; i++) {
+        if (!used.includes(i)) available.push(i);
+      }
+      const chosenIdx = available[Math.floor(Math.random() * available.length)];
+      used.push(chosenIdx);
+      settings.usedMomentos = used;
+      return MOMENTOS_PROMPTS[chosenIdx];
+    }
+
+    function getCardThemeSpec(styleId, value) {
+      const n = Number(value) || 1;
+      if (styleId === 'rpg16') {
+        if (n <= 25) return { bg: '#F3E3C8', inner: '#BD8D65', text: '#6B4C35', badge: '★ COMÚN', icon: 'shield', iconColor: '#BD8D65' };
+        if (n <= 50) return { bg: '#E3F2DD', inner: '#569C65', text: '#2E5E3A', badge: '★★ RARA', icon: 'gem', iconColor: '#569C65' };
+        if (n <= 75) return { bg: '#DCEAF7', inner: '#4D7EC2', text: '#264675', badge: '★★★ ÉPICA', icon: 'gem', iconColor: '#4D7EC2' };
+        return { bg: '#FBF0C4', inner: '#8E54B5', text: '#572D75', badge: '★★★★ LEG.', icon: 'crown', iconColor: '#C48F28' };
+      }
+      if (styleId === 'popretro') {
+        if (n <= 20) return { bg: '#BCE4F5', inner: '#4A9BC2', text: '#28536B', badge: 'POP · I', icon: 'star', iconColor: '#4A9BC2' };
+        if (n <= 40) return { bg: '#C6EDC2', inner: '#5EA862', text: '#2D5E30', badge: 'POP · II', icon: 'star', iconColor: '#5EA862' };
+        if (n <= 60) return { bg: '#FCE797', inner: '#D99B26', text: '#6B4C35', badge: 'POP · III', icon: 'star', iconColor: '#D99B26' };
+        if (n <= 80) return { bg: '#FAC4AD', inner: '#D96B52', text: '#733022', badge: 'POP · IV', icon: 'star', iconColor: '#D96B52' };
+        return { bg: '#F5C4E0', inner: '#C45B9A', text: '#6E2652', badge: 'POP · V', icon: 'star', iconColor: '#C45B9A' };
+      }
+      // Default: botanico (Sprout Lands Cozy)
+      if (n <= 25) return { bg: '#D7EFE8', inner: '#6FB0A2', text: '#35665C', badge: 'BRISA', icon: 'leaf', iconColor: '#6FB0A2' };
+      if (n <= 50) return { bg: '#E7F2B4', inner: '#95B454', text: '#536B24', badge: 'PRADERA', icon: 'sprout', iconColor: '#95B454' };
+      if (n <= 75) return { bg: '#FCE2BD', inner: '#E09A50', text: '#7D4B1B', badge: 'SOL', icon: 'flower', iconColor: '#E09A50' };
+      return { bg: '#F9D0C6', inner: '#D96B52', text: '#7D3020', badge: 'BAYA', icon: 'berry', iconColor: '#D96B52' };
+    }
+
+    function cardEmblemSvg(kind, color, size = 18) {
+      const svgs = {
+        leaf: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="4" height="2" fill="${color}"/><rect x="2" y="3" width="6" height="3" fill="${color}"/><rect x="2" y="6" width="4" height="2" fill="${color}"/><rect x="1" y="8" width="2" height="1" fill="#6B4C35"/><rect x="4" y="4" width="2" height="1" fill="#FFFFFF"/></svg>`,
+        sprout: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="5" width="2" height="4" fill="#6B4C35"/><rect x="1" y="2" width="3" height="3" fill="${color}"/><rect x="6" y="1" width="3" height="3" fill="${color}"/><rect x="3" y="4" width="4" height="2" fill="${color}"/></svg>`,
+        flower: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="2" height="2" fill="${color}"/><rect x="4" y="7" width="2" height="2" fill="${color}"/><rect x="1" y="4" width="2" height="2" fill="${color}"/><rect x="7" y="4" width="2" height="2" fill="${color}"/><rect x="3" y="3" width="4" height="4" fill="#FCE08B"/><rect x="4" y="4" width="2" height="2" fill="#6B4C35"/></svg>`,
+        berry: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="3" y="1" width="4" height="2" fill="#95B454"/><rect x="2" y="3" width="6" height="5" fill="${color}"/><rect x="3" y="8" width="4" height="1" fill="${color}"/><rect x="3" y="4" width="1" height="1" fill="#FFFFFF"/></svg>`,
+        shield: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="2" y="1" width="6" height="5" fill="${color}"/><rect x="3" y="6" width="4" height="2" fill="${color}"/><rect x="4" y="8" width="2" height="1" fill="${color}"/><rect x="4" y="2" width="2" height="4" fill="#FFFFFF"/></svg>`,
+        gem: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="2" height="2" fill="${color}"/><rect x="2" y="3" width="6" height="4" fill="${color}"/><rect x="4" y="7" width="2" height="2" fill="${color}"/><rect x="3" y="3" width="2" height="2" fill="#FFFFFF"/></svg>`,
+        crown: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="3" width="2" height="5" fill="${color}"/><rect x="4" y="2" width="2" height="6" fill="${color}"/><rect x="7" y="3" width="2" height="5" fill="${color}"/><rect x="1" y="6" width="8" height="2" fill="#F2C14E"/><rect x="4" y="4" width="2" height="1" fill="#FFFFFF"/></svg>`,
+        star: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="2" height="8" fill="${color}"/><rect x="1" y="4" width="8" height="2" fill="${color}"/><rect x="3" y="3" width="4" height="4" fill="${color}"/><rect x="4" y="4" width="2" height="2" fill="#FFFFFF"/></svg>`
+      };
+      return svgs[kind] || svgs.sprout;
+    }
+
+    function renderArtCardFront(value, styleId = 'botanico', size = 'mini', stateLabel = '') {
+      const spec = getCardThemeSpec(styleId, value);
+      const emSize = size === 'hero' ? 36 : (size === 'hand' ? 22 : 16);
+      return `
+        <div class="art-card size-${size}" style="background:${spec.bg};color:${spec.text};box-shadow:inset 0 0 0 3px ${spec.inner};">
+          <div class="art-card-frame" style="border-color:${spec.inner};"></div>
+          <span class="art-card-corner-tl">${value}</span>
+          <span class="art-card-corner-br">${value}</span>
+          <div class="art-card-emblem">${cardEmblemSvg(spec.icon, spec.iconColor, emSize)}</div>
+          <div class="art-card-num">${value}</div>
+          <div class="art-card-tier">${spec.badge}</div>
+          ${stateLabel ? `<div class="art-card-state">${stateLabel}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderArtCardBack(styleId = 'botanico', size = 'mini', stateLabel = '') {
+      const iconKind = styleId === 'rpg16' ? 'gem' : (styleId === 'popretro' ? 'star' : 'sprout');
+      const iconCol = styleId === 'rpg16' ? '#FCE08B' : (styleId === 'popretro' ? '#FCE08B' : '#B0CE6B');
+      const emSize = size === 'hero' ? 32 : (size === 'hand' ? 20 : 14);
+      return `
+        <div class="art-card size-${size} back-${styleId}">
+          <div class="art-card-frame"></div>
+          <div class="art-card-emblem">${cardEmblemSvg(iconKind, iconCol, emSize)}</div>
+          <div class="art-card-q">?</div>
+          ${stateLabel ? `<div class="art-card-state">${stateLabel}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function closeDealOverlay(activatePrivacy = false) {
+      state.dealTimers.forEach(t => clearTimeout(t));
+      state.dealTimers = [];
+      const overlay = document.getElementById('dealOverlay');
+      if (activatePrivacy) {
+        state.hideMyCards = true;
+        renderGame();
+      }
+      if (!overlay.classList.contains('open')) return;
+      overlay.classList.add('closing');
+      setTimeout(() => {
+        overlay.classList.remove('open', 'closing');
+      }, 280);
+    }
+
+    function triggerDealOverlay(myCards, styleId) {
+      if (!myCards || myCards.length === 0) return;
+      state.dealTimers.forEach(t => clearTimeout(t));
+      state.dealTimers = [];
+
+      const overlay = document.getElementById('dealOverlay');
+      const stage = document.getElementById('dealCardsStage');
+      const title = document.getElementById('dealOverlayTitle');
+      const fill = document.getElementById('dealProgressFill');
+      const compact = myCards.length > 1;
+      const cardSize = compact ? 'hand' : 'hero';
+
+      title.textContent = myCards.length > 1 ? 'REPARTIENDO TUS CARTAS...' : 'REPARTIENDO TU CARTA...';
+      stage.innerHTML = myCards.map(c => `
+        <div class="flip-scene ${compact ? 'compact' : ''}">
+          <div class="flip-card-3d">
+            <div class="flip-face flip-back">${renderArtCardBack(styleId, cardSize)}</div>
+            <div class="flip-face flip-front">${renderArtCardFront(c.value, styleId, cardSize)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      fill.classList.remove('running');
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+
+      // Kick off 3-second progress bar
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => fill.classList.add('running'));
+      });
+
+      // t = 1.0s: 3D flip to reveal secret number
+      state.dealTimers.push(setTimeout(() => {
+        Sound.ok();
+        title.textContent = myCards.length > 1 ? '¡ESTAS SON TUS CARTAS SECRETAS!' : '¡ESTA ES TU CARTA SECRETA!';
+        stage.querySelectorAll('.flip-card-3d').forEach(el => el.classList.add('flipped'));
+      }, 950));
+
+      // t = 3.0s: auto-settle into the game table
+      state.dealTimers.push(setTimeout(() => {
+        closeDealOverlay(false);
+      }, 3050));
+    }
+
+    async function dealRound({ resetMind = false } = {}) {
+      if (!isHost() || !state.room) return;
+      const room = state.room;
+      const players = room.players || [];
+      if (players.length < 1) {
+        showToast('Necesitás al menos 1 jugador.');
+        return;
+      }
+
+      const settings = { ...(room.settings || { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true, cardStyle: 'botanico' }) };
+      if (resetMind) {
+        settings.level = 1;
+        settings.lives = 3;
+        settings.shurikens = 1;
+      }
+      settings.roundId = 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+
+      const cardsPerPlayer = (room.mode === 'the_mind' && settings.progressive !== false)
+        ? Math.min(settings.level || 1, Math.floor(100 / players.length))
+        : 1;
+
+      const totalNeeded = players.length * cardsPerPlayer;
+      const pool = [];
+      for (let n = 1; n <= 100; n++) pool.push(n);
+      // Fisher-Yates shuffle
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+
+      const dealt = [];
+      let idx = 0;
+      for (const p of players) {
+        for (let k = 0; k < cardsPerPlayer; k++) {
+          dealt.push({
+            cardId: 'c_' + p.id + '_' + k + '_' + Math.random().toString(36).slice(2, 6),
+            playerId: p.id,
+            value: pool[idx++],
+            placed: true,
+            revealed: false
+          });
+        }
+      }
+
+      const orderIds = dealt.map(c => c.cardId);
+      for (let i = orderIds.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [orderIds[i], orderIds[j]] = [orderIds[j], orderIds[i]];
+      }
+
+      const cleanPlayers = players.map(p => ({ ...p, hint: '' }));
+      let promptText = '';
+      if (room.mode === 'momentos') {
+        promptText = pickNextMomento(settings);
+      } else if (room.mode === 'ito') {
+        promptText = ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)];
+      }
+
+      state.lastRevealedId = null;
+      state.hideMyCards = false;
+      await dbUpdateRoom({
+        phase: 'playing',
+        settings,
+        prompt_text: promptText,
+        players: cleanPlayers,
+        cards: dealt,
+        order_ids: orderIds
+      }, 'deal');
+    }
+
+    async function revealNextOne() {
+      if (!isHost() || !state.room) return;
+      const room = state.room;
+      const cardMap = new Map(room.cards.map(c => [c.cardId, c]));
+      const nextId = room.order_ids.find(cid => {
+        const c = cardMap.get(cid);
+        return c && !c.revealed;
+      });
+      if (!nextId) return;
+
+      const updatedCards = room.cards.map(c => c.cardId === nextId ? { ...c, revealed: true } : c);
+      const nextRoom = { ...room, cards: updatedCards, phase: 'revealing' };
+      const evalRes = evaluateOrder(nextRoom);
+      state.lastRevealedId = nextId;
+
+      let patch = { cards: updatedCards, phase: 'revealing' };
+      let sfx = evalRes.results[nextId] === 'ok' ? 'ok' : 'fail';
+
+      if (evalRes.allRevealed) {
+        patch = applyRoundFinish(nextRoom, evalRes, patch);
+        if (!evalRes.anyErr) sfx = 'win';
+      }
+      await dbUpdateRoom(patch, sfx);
+    }
+
+    async function revealAllStaggered() {
+      if (!isHost() || !state.room || state.isRevealingBatch) return;
+      state.isRevealingBatch = true;
+      try {
+        while (state.room && state.room.phase !== 'finished') {
+          const cardMap = new Map(state.room.cards.map(c => [c.cardId, c]));
+          const remaining = state.room.order_ids.filter(cid => cardMap.get(cid) && !cardMap.get(cid).revealed);
+          if (remaining.length === 0) break;
+          await revealNextOne();
+          if (remaining.length > 1) await new Promise(r => setTimeout(r, 380));
+        }
+      } finally {
+        state.isRevealingBatch = false;
+      }
+    }
+
+    function applyRoundFinish(nextRoom, evalRes, patch) {
+      const settings = { ...(nextRoom.settings || {}) };
+      if (nextRoom.mode === 'the_mind') {
+        if (evalRes.anyErr) {
+          settings.lives = Math.max(0, (settings.lives ?? 3) - 1);
+        } else {
+          settings.level = (settings.level ?? 1) + 1;
+          if (settings.level % 3 === 0) settings.shurikens = (settings.shurikens ?? 0) + 1;
+        }
+      }
+      return { ...patch, phase: 'finished', settings };
+    }
+
+    async function useShuriken() {
+      if (!isHost() || !state.room) return;
+      const settings = { ...(state.room.settings || {}) };
+      if ((settings.shurikens || 0) <= 0) return;
+
+      // Find lowest unrevealed card per player and reveal them
+      const lowestPerPlayer = new Map();
+      for (const c of state.room.cards) {
+        if (c.revealed) continue;
+        const cur = lowestPerPlayer.get(c.playerId);
+        if (!cur || c.value < cur.value) lowestPerPlayer.set(c.playerId, c);
+      }
+      const revealSet = new Set([...lowestPerPlayer.values()].map(c => c.cardId));
+      if (revealSet.size === 0) return;
+
+      settings.shurikens -= 1;
+      const updatedCards = state.room.cards.map(c => revealSet.has(c.cardId) ? { ...c, revealed: true } : c);
+      await dbUpdateRoom({ cards: updatedCards, settings }, 'shuriken');
+      showToast('★ Estrella usada: se reveló la carta más baja de cada jugador.');
+    }
+
+    async function moveCardInOrder(cardId, delta) {
+      if (!canDrag() || !state.room) return;
+      const ids = [...state.room.order_ids];
+      const idx = ids.indexOf(cardId);
+      if (idx === -1) return;
+      const target = idx + delta;
+      if (target < 0 || target >= ids.length) return;
+      [ids[idx], ids[target]] = [ids[target], ids[idx]];
+      await dbUpdateRoom({ order_ids: ids }, 'drop');
+    }
+
+    async function reorderCardToIndex(cardId, targetIndex) {
+      if (!canDrag() || !state.room) return;
+      const ids = state.room.order_ids.filter(id => id !== cardId);
+      const clamped = Math.max(0, Math.min(ids.length, targetIndex));
+      ids.splice(clamped, 0, cardId);
+      const updatedCards = state.room.cards.map(c => c.cardId === cardId ? { ...c, placed: true } : c);
+      await dbUpdateRoom({ order_ids: ids, cards: updatedCards }, 'drop');
+    }
+
+    async function removeCardToBench(cardId) {
+      if (!canDrag() || !state.room) return;
+      const ids = state.room.order_ids.filter(id => id !== cardId);
+      const updatedCards = state.room.cards.map(c => c.cardId === cardId ? { ...c, placed: false } : c);
+      await dbUpdateRoom({ order_ids: ids, cards: updatedCards }, 'click');
+    }
+
+    async function placeAllUnplaced() {
+      if (!isHost() || !state.room) return;
+      const existing = new Set(state.room.order_ids);
+      const added = state.room.cards.filter(c => !existing.has(c.cardId)).map(c => c.cardId);
+      if (added.length === 0) return;
+      const updatedCards = state.room.cards.map(c => ({ ...c, placed: true }));
+      await dbUpdateRoom({ order_ids: [...state.room.order_ids, ...added], cards: updatedCards }, 'drop');
+    }
+
+    /* ============================================================
+       5. POINTER-BASED DRAG & DROP (MOBILE TOUCH + DESKTOP)
+       ============================================================ */
+    let dragState = null;
+
+    function attachDragHandlers(tokenEl, cardId) {
+      tokenEl.addEventListener('pointerdown', (e) => {
+        if (!canDrag()) return;
+        if (e.target.closest('button')) return; // Don't hijack nudge buttons
+        e.preventDefault();
+        Sound.pick();
+
+        const rect = tokenEl.getBoundingClientRect();
+        const ghost = tokenEl.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = rect.width + 'px';
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+        document.body.appendChild(ghost);
+
+        tokenEl.classList.add('dragging');
+        dragState = { cardId, ghost, sourceEl: tokenEl, targetIndex: null };
+
+        const onMove = (ev) => {
+          if (!dragState) return;
+          dragState.ghost.style.left = ev.clientX + 'px';
+          dragState.ghost.style.top = ev.clientY + 'px';
+
+          const track = document.getElementById('orderTrack');
+          const tokens = [...track.querySelectorAll('.char-token')];
+          tokens.forEach(t => t.classList.remove('drop-target'));
+
+          let bestIdx = tokens.length - 1;
+          for (let i = 0; i < tokens.length; i++) {
+            const r = tokens[i].getBoundingClientRect();
+            if (ev.clientX < r.left + r.width / 2) {
+              bestIdx = i;
+              break;
+            }
+          }
+          if (tokens[bestIdx]) tokens[bestIdx].classList.add('drop-target');
+          dragState.targetIndex = bestIdx;
+        };
+
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          if (!dragState) return;
+
+          const { cardId: draggedId, ghost: g, sourceEl, targetIndex } = dragState;
+          g.remove();
+          sourceEl.classList.remove('dragging');
+          document.querySelectorAll('.char-token.drop-target').forEach(t => t.classList.remove('drop-target'));
+          dragState = null;
+
+          if (targetIndex !== null) {
+            reorderCardToIndex(draggedId, targetIndex);
+          }
+        };
+
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    /* ============================================================
+       6. RENDERING ENGINE
+       ============================================================ */
+    function renderSoundBtn() {
+      const btn = document.getElementById('btnSound');
+      const on = Sound.isEnabled();
+      btn.innerHTML = on
+        ? `<svg width="20" height="20" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="2" height="4" fill="#6B4C35"/>
+            <rect x="4" y="3" width="2" height="6" fill="#6B4C35"/>
+            <rect x="6" y="2" width="1" height="8" fill="#6B4C35"/>
+            <rect x="8" y="4" width="1" height="4" fill="#95B454"/>
+            <rect x="10" y="3" width="1" height="6" fill="#95B454"/>
+          </svg>`
+        : `<svg width="20" height="20" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="2" y="4" width="2" height="4" fill="#8A6548"/>
+            <rect x="4" y="3" width="2" height="6" fill="#8A6548"/>
+            <rect x="8" y="4" width="1" height="1" fill="#D96B52"/><rect x="10" y="4" width="1" height="1" fill="#D96B52"/>
+            <rect x="9" y="5" width="1" height="2" fill="#D96B52"/>
+            <rect x="8" y="7" width="1" height="1" fill="#D96B52"/><rect x="10" y="7" width="1" height="1" fill="#D96B52"/>
+          </svg>`;
+    }
+
+    function renderAvatarPickers() {
+      ['hostAvatarGrid', 'joinAvatarGrid'].forEach(gridId => {
+        const el = document.getElementById(gridId);
+        el.innerHTML = AVATARS.map(av => `
+          <button type="button" class="avatar-opt ${state.playerAvatar === av.id ? 'selected' : ''}" data-avatar="${av.id}">
+            ${getAvatarSvg(av.id, 44)}
+            <span style="max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${av.label}</span>
+          </button>
+        `).join('');
+        el.querySelectorAll('.avatar-opt').forEach(btn => {
+          btn.onclick = () => {
+            Sound.click();
+            state.playerAvatar = btn.dataset.avatar;
+            localStorage.setItem('sm_player_avatar', state.playerAvatar);
+            renderAvatarPickers();
+          };
+        });
+      });
+    }
+
+    function renderDeckGrid(containerId, currentStyle, onSelect) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = CARD_STYLES.map(cs => `
+        <button type="button" class="deck-opt ${currentStyle === cs.id ? 'selected' : ''}" data-deck="${cs.id}">
+          <span class="deck-thumb deck-thumb-${cs.id}">${cs.id === 'rpg16' ? '★' : (cs.id === 'popretro' ? '42' : '♣')}</span>
+          <div style="min-width:0;">
+            <div class="mode-name">${cs.name}</div>
+            <div class="mode-desc">${cs.desc}</div>
+          </div>
+        </button>
+      `).join('');
+      el.querySelectorAll('.deck-opt').forEach(btn => {
+        btn.onclick = () => {
+          Sound.click();
+          onSelect(btn.dataset.deck);
+        };
+      });
+    }
+
+    function renderModeGrid(containerId, currentMode, onSelect) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = GAME_MODES.map(m => `
+        <button type="button" class="mode-card ${currentMode === m.id ? 'selected' : ''}" data-mode="${m.id}">
+          <span class="mode-name">${m.name}</span>
+          <span class="mode-desc">${m.desc}</span>
+        </button>
+      `).join('');
+      el.querySelectorAll('.mode-card').forEach(btn => {
+        btn.onclick = () => {
+          Sound.click();
+          onSelect(btn.dataset.mode);
+        };
+      });
+    }
+
+    function renderAll() {
+      const sHome = document.getElementById('screenHome');
+      const sLobby = document.getElementById('screenLobby');
+      const sGame = document.getElementById('screenGame');
+
+      if (!state.room) {
+        sHome.classList.remove('hidden');
+        sLobby.classList.add('hidden');
+        sGame.classList.add('hidden');
+        return;
+      }
+
+      if (state.room.phase === 'lobby') {
+        sHome.classList.add('hidden');
+        sLobby.classList.remove('hidden');
+        sGame.classList.add('hidden');
+        renderLobby();
+      } else {
+        sHome.classList.add('hidden');
+        sLobby.classList.add('hidden');
+        sGame.classList.remove('hidden');
+        renderGame();
+      }
+    }
+
+    function renderLobby() {
+      const r = state.room;
+      document.getElementById('lobbyRoomCode').textContent = r.code;
+      document.getElementById('lobbyPlayerCount').textContent = (r.players || []).length;
+      const modeObj = GAME_MODES.find(m => m.id === r.mode) || GAME_MODES[0];
+      document.getElementById('lobbyModeBadge').textContent = 'MODO ' + modeObj.name.toUpperCase();
+
+      const list = document.getElementById('lobbyPlayerList');
+      list.innerHTML = (r.players || []).map(p => {
+        const online = state.demoMode || state.onlineIds.has(p.id) || p.id === state.playerId;
+        const hostBadge = p.id === r.host_id ? '★ ANFITRIÓN' : 'JUGADOR';
+        return `
+          <div class="player-chip ${p.id === state.playerId ? 'is-me' : ''}">
+            <span class="online-dot ${online ? '' : 'off'}" title="${online ? 'Conectado' : 'Desconectado'}"></span>
+            ${getAvatarSvg(p.avatar, 36)}
+            <div style="min-width:0;">
+              <div class="player-name">${escapeHtml(p.name)}</div>
+              <div class="player-role">${hostBadge}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const hostControls = document.getElementById('lobbyHostControls');
+      const guestWait = document.getElementById('lobbyGuestWait');
+
+      if (isHost()) {
+        hostControls.classList.remove('hidden');
+        guestWait.classList.add('hidden');
+        renderModeGrid('lobbyModeGrid', r.mode, async (newMode) => {
+          await dbUpdateRoom({ mode: newMode }, 'click');
+        });
+        renderDeckGrid('lobbyDeckGrid', r.settings?.cardStyle || 'botanico', async (newStyle) => {
+          await dbUpdateRoom({ settings: { ...(r.settings || {}), cardStyle: newStyle } }, 'click');
+        });
+        setToggleUI('lobbyHostOnlyToggle', !!r.host_only_drag);
+        setToggleUI('lobbyProgressiveToggle', r.settings?.progressive !== false);
+        document.getElementById('mindOptionsWrap').classList.toggle('hidden', r.mode !== 'the_mind');
+      } else {
+        hostControls.classList.add('hidden');
+        guestWait.classList.remove('hidden');
+      }
+    }
+
+    function renderGame() {
+      const r = state.room;
+      const host = isHost();
+      const modeObj = GAME_MODES.find(m => m.id === r.mode) || GAME_MODES[0];
+      const evalRes = evaluateOrder(r);
+      const playersById = new Map((r.players || []).map(p => [p.id, p]));
+      const cardsById = new Map((r.cards || []).map(c => [c.cardId, c]));
+
+      // HUD
+      document.getElementById('gameRoomTag').textContent = 'SALA ' + r.code;
+      document.getElementById('gameModeTag').textContent = modeObj.name.toUpperCase();
+
+      const levelTag = document.getElementById('gameLevelTag');
+      const livesRow = document.getElementById('gameLivesRow');
+      const btnShuriken = document.getElementById('btnUseShuriken');
+
+      if (r.mode === 'the_mind') {
+        levelTag.classList.remove('hidden');
+        levelTag.textContent = 'NIVEL ' + (r.settings?.level ?? 1);
+        livesRow.classList.remove('hidden');
+        const lives = r.settings?.lives ?? 3;
+        livesRow.innerHTML = Array.from({ length: 3 }, (_, i) => heartSvg(i < lives)).join('');
+        btnShuriken.classList.toggle('hidden', !host || r.phase === 'finished');
+        document.getElementById('shurikenCount').textContent = r.settings?.shurikens ?? 0;
+        btnShuriken.disabled = (r.settings?.shurikens ?? 0) <= 0;
+      } else {
+        levelTag.classList.add('hidden');
+        livesRow.classList.add('hidden');
+        btnShuriken.classList.add('hidden');
+      }
+
+      // Host Lock Toggle
+      const lockWrap = document.getElementById('gameHostLockWrap');
+      lockWrap.classList.toggle('hidden', !host);
+      setToggleUI('gameHostLockToggle', !!r.host_only_drag);
+
+      // Ito / Momentos Prompt
+      const itoBanner = document.getElementById('itoBanner');
+      const itoHintWrap = document.getElementById('itoHintWrap');
+      const isPromptMode = r.mode === 'ito' || r.mode === 'momentos';
+      if (isPromptMode) {
+        itoBanner.classList.remove('hidden');
+        itoHintWrap.classList.remove('hidden');
+        const usedCount = Array.isArray(r.settings?.usedMomentos) ? r.settings.usedMomentos.length : 1;
+        document.getElementById('itoPromptLabel').textContent = r.mode === 'momentos'
+          ? `MOMENTO DE LA RONDA (${usedCount}/${MOMENTOS_PROMPTS.length})`
+          : 'CONSIGNA DE LA RONDA';
+        document.getElementById('itoPromptText').textContent = r.prompt_text || 'Consigna libre';
+        document.getElementById('itoScaleText').textContent = r.mode === 'momentos'
+          ? '1 = RECIÉN ARRANCA  ◀── 50 = PLENO MOMENTO ──▶  100 = TERMINANDO'
+          : '1 = MÍNIMO  ◀────────▶  100 = MÁXIMO';
+        document.getElementById('itoHintInput').placeholder = r.mode === 'momentos'
+          ? 'Escribí tu momento (ej: Me estoy vistiendo en casa)'
+          : 'Escribí tu pista sin decir el número (ej: Café con leche)';
+        document.getElementById('itoHostBtns').classList.toggle('hidden', !host);
+      } else {
+        itoBanner.classList.add('hidden');
+        itoHintWrap.classList.add('hidden');
+      }
+
+      // Subtitle & Host reveal controls
+      const subtitle = document.getElementById('placerSubtitle');
+      if (r.phase === 'finished') {
+        subtitle.textContent = 'Cartas reveladas. Revisá el resultado de la ronda.';
+      } else if (r.host_only_drag && !host) {
+        subtitle.textContent = '🔒 Solo el anfitrión está acomodando los personajes en este momento.';
+      } else {
+        subtitle.textContent = 'Arrastrá los personajes o usá ◀ ▶ para ordenarlos de menor a mayor con su carta en incógnita (?).';
+      }
+
+      const hostReveal = document.getElementById('hostRevealActions');
+      hostReveal.classList.toggle('hidden', !host);
+      const unplacedCards = (r.cards || []).filter(c => !r.order_ids.includes(c.cardId));
+      document.getElementById('btnPlaceAll').classList.toggle('hidden', unplacedCards.length === 0 || r.phase === 'finished');
+      const hasUnrevealed = (r.order_ids || []).some(cid => cardsById.get(cid) && !cardsById.get(cid).revealed);
+      document.getElementById('btnRevealOne').disabled = !hasUnrevealed;
+      document.getElementById('btnRevealAll').disabled = !hasUnrevealed;
+
+      // Verdict Banner
+      const verdictBanner = document.getElementById('verdictBanner');
+      if (r.phase === 'finished') {
+        verdictBanner.classList.remove('hidden');
+        verdictBanner.classList.toggle('win', !evalRes.anyErr);
+        verdictBanner.classList.toggle('lose', evalRes.anyErr);
+        const livesLeft = r.settings?.lives ?? 3;
+        if (!evalRes.anyErr) {
+          document.getElementById('verdictTitle').textContent = '¡SINCRONÍA PERFECTA!';
+          document.getElementById('verdictSub').textContent = r.mode === 'the_mind'
+            ? `Superaron el nivel. Próximo desafío: Nivel ${r.settings?.level ?? 2}.`
+            : 'Todas las cartas quedaron en orden ascendente.';
+        } else {
+          document.getElementById('verdictTitle').textContent = (r.mode === 'the_mind' && livesLeft <= 0)
+            ? 'SIN VIDAS · FIN DE PARTIDA'
+            : '¡EL ORDEN SE ROMPIÓ!';
+          document.getElementById('verdictSub').textContent = r.mode === 'the_mind'
+            ? (livesLeft <= 0 ? 'Se quedaron sin corazones. ¡Pueden reiniciar desde Nivel 1!' : `Perdieron 1 vida. Quedan ${livesLeft} corazones.`)
+            : 'Las cartas en terracota (✗) quedaron fuera de secuencia.';
+        }
+        document.getElementById('verdictHostActions').classList.toggle('hidden', !host);
+        document.getElementById('btnNextRound').textContent = (r.mode === 'the_mind' && livesLeft <= 0)
+          ? 'REINICIAR NIVEL 1 ▶'
+          : 'SIGUIENTE RONDA ▶';
+      } else {
+        verdictBanner.classList.add('hidden');
+      }
+
+      // Render Character Placer Track
+      const cardStyle = r.settings?.cardStyle || 'botanico';
+      const track = document.getElementById('orderTrack');
+      const draggableNow = canDrag();
+      if (!r.order_ids || r.order_ids.length === 0) {
+        track.classList.add('empty');
+        track.innerHTML = `<div class="track-empty-msg">Todavía no hay personajes en la línea. Tocá "Colocar" en tu carta para ubicarla con incógnita (?).</div>`;
+      } else {
+        track.classList.remove('empty');
+        track.innerHTML = '';
+        r.order_ids.forEach((cid, idx) => {
+          const card = cardsById.get(cid);
+          if (!card) return;
+          const player = playersById.get(card.playerId) || { name: 'Jugador', avatar: 'bayer', hint: '' };
+          const isMe = card.playerId === state.playerId;
+          const revStatus = evalRes.results[cid]; // 'ok' | 'err' | undefined
+
+          const cardHtml = card.revealed
+            ? `<div class="art-card-wrap ${revStatus === 'err' ? 'rev-err' : 'rev-ok'}">
+                ${renderArtCardFront(card.value, cardStyle, 'mini')}
+                <span class="verdict-pip ${revStatus === 'err' ? 'err' : 'ok'}">${revStatus === 'err' ? '✗' : '✓'}</span>
+              </div>`
+            : `<div class="art-card-wrap" title="Carta oculta hasta revelar">
+                ${renderArtCardBack(cardStyle, 'mini')}
+              </div>`;
+
+          const token = document.createElement('div');
+          token.className = `char-token ${draggableNow ? 'draggable' : ''} ${state.lastRevealedId === cid ? 'just-revealed' : ''}`;
+          token.dataset.cardId = cid;
+          token.innerHTML = `
+            <span class="slot-badge">#${idx + 1}</span>
+            ${isMe ? '<span class="you-badge">TÚ</span>' : ''}
+            ${getAvatarSvg(player.avatar, 52)}
+            <div class="token-name">${escapeHtml(player.name)}</div>
+            ${isPromptMode && player.hint ? `<div class="token-hint" title="${escapeHtml(player.hint)}">${escapeHtml(player.hint)}</div>` : ''}
+            ${cardHtml}
+            ${draggableNow ? `
+              <div class="token-controls">
+                <button type="button" class="nudge-btn" data-act="left" ${idx === 0 ? 'disabled' : ''} title="Mover a la izquierda">◀</button>
+                <button type="button" class="nudge-btn" data-act="bench" title="Bajar al banco">↓</button>
+                <button type="button" class="nudge-btn" data-act="right" ${idx === r.order_ids.length - 1 ? 'disabled' : ''} title="Mover a la derecha">▶</button>
+              </div>
+            ` : ''}
+          `;
+
+          if (draggableNow) {
+            attachDragHandlers(token, cid);
+            token.querySelector('[data-act="left"]').onclick = () => moveCardInOrder(cid, -1);
+            token.querySelector('[data-act="right"]').onclick = () => moveCardInOrder(cid, 1);
+            token.querySelector('[data-act="bench"]').onclick = () => removeCardToBench(cid);
+          }
+
+          track.appendChild(token);
+        });
+      }
+
+      // Render Unplaced Bench
+      const benchWrap = document.getElementById('benchWrap');
+      const benchRow = document.getElementById('benchRow');
+      if (unplacedCards.length > 0 && r.phase !== 'finished') {
+        benchWrap.classList.remove('hidden');
+        benchRow.innerHTML = '';
+        unplacedCards.forEach(c => {
+          const p = playersById.get(c.playerId) || { name: 'Jugador', avatar: 'bayer' };
+          const pill = document.createElement('div');
+          pill.className = 'bench-pill';
+          pill.innerHTML = `
+            ${getAvatarSvg(p.avatar, 26)}
+            <span>${escapeHtml(p.name)}</span>
+            ${(draggableNow || c.playerId === state.playerId)
+              ? `<button type="button" class="px-btn px-btn-sm px-btn-primary" style="min-height:30px;padding:4px 8px;">COLOCAR ?</button>`
+              : ''}
+          `;
+          const btn = pill.querySelector('button');
+          if (btn) btn.onclick = () => reorderCardToIndex(c.cardId, r.order_ids.length);
+          benchRow.appendChild(pill);
+        });
+      } else {
+        benchWrap.classList.add('hidden');
+      }
+
+      // Render My Secret Hand
+      const myCards = (r.cards || []).filter(c => c.playerId === state.playerId).sort((a, b) => a.value - b.value);
+      const handRow = document.getElementById('myHandRow');
+      document.getElementById('btnTogglePrivacy').textContent = state.hideMyCards ? 'MOSTRAR' : 'OCULTAR';
+
+      // Trigger 3-second protagonist 3D flip animation on new round start!
+      const roundId = r.settings?.roundId;
+      if (roundId && roundId !== state.seenRoundId && r.phase === 'playing' && myCards.length > 0) {
+        state.seenRoundId = roundId;
+        triggerDealOverlay(myCards, cardStyle);
+      }
+
+      if (myCards.length === 0) {
+        handRow.innerHTML = `<div class="muted">No tenés cartas asignadas en esta ronda (espectador).</div>`;
+      } else {
+        handRow.innerHTML = myCards.map(c => {
+          const isPlaced = r.order_ids.includes(c.cardId);
+          const lbl = c.revealed ? 'REVELADA' : (isPlaced ? 'EN LÍNEA (?)' : 'EN MANO');
+          return `
+            <div class="secret-card-slot" data-my-card="${c.cardId}" title="Tocá para ocultar o mostrar">
+              ${state.hideMyCards
+                ? renderArtCardBack(cardStyle, 'hand', 'OCULTA')
+                : renderArtCardFront(c.value, cardStyle, 'hand', lbl)}
+            </div>
+          `;
+        }).join('');
+        handRow.querySelectorAll('.secret-card-slot').forEach(el => {
+          el.onclick = () => {
+            Sound.click();
+            state.hideMyCards = !state.hideMyCards;
+            renderGame();
+          };
+        });
+      }
+    }
+
+    function heartSvg(full) {
+      const fill = full ? '#D96B52' : '#7B685B';
+      const hi = full ? '#EE8C74' : '#968173';
+      return `<svg width="24" height="22" viewBox="0 0 11 10" shape-rendering="crispEdges">
+        <rect x="2" y="1" width="2" height="1" fill="#6B4C35"/><rect x="7" y="1" width="2" height="1" fill="#6B4C35"/>
+        <rect x="1" y="2" width="4" height="3" fill="${fill}"/><rect x="6" y="2" width="4" height="3" fill="${fill}"/>
+        <rect x="4" y="3" width="3" height="3" fill="${fill}"/>
+        <rect x="2" y="5" width="7" height="2" fill="${fill}"/>
+        <rect x="3" y="7" width="5" height="1" fill="${fill}"/>
+        <rect x="4" y="8" width="3" height="1" fill="${fill}"/>
+        <rect x="5" y="9" width="1" height="1" fill="#6B4C35"/>
+        <rect x="2" y="2" width="1" height="1" fill="${hi}"/>
+      </svg>`;
+    }
+
+    function setToggleUI(id, isOn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.toggle('on', isOn);
+      el.setAttribute('aria-pressed', String(isOn));
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    /* ============================================================
+       7. ROOM ACTIONS (CREATE, JOIN, LEAVE)
+       ============================================================ */
+    async function createRoom() {
+      const name = document.getElementById('hostNameInput').value.trim() || 'Anfitrión';
+      state.playerName = name;
+      localStorage.setItem('sm_player_name', name);
+      Sound.click();
+
+      const code = genRoomCode();
+      const newRoom = {
+        code,
+        host_id: state.playerId,
+        mode: state.selectedMode,
+        phase: 'lobby',
+        host_only_drag: state.homeHostOnly,
+        settings: { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true, cardStyle: state.selectedCardStyle, usedMomentos: [] },
+        prompt_text: '',
+        players: [{
+          id: state.playerId,
+          name,
+          avatar: state.playerAvatar,
+          hint: '',
+          joinedAt: Date.now()
+        }],
+        cards: [],
+        order_ids: []
+      };
+
+      try {
+        const created = await dbCreateRoom(newRoom);
+        state.room = created;
+        history.replaceState(null, '', '?sala=' + code + (state.demoMode ? '&demo=1' : ''));
+        subscribeRoom(code);
+        renderAll();
+        showToast('Sala ' + code + ' creada.');
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo crear la sala en Supabase. Revisá tu conexión o probá el Modo Local.');
+      }
+    }
+
+    async function joinRoom(explicitCode = null) {
+      const code = (explicitCode || document.getElementById('joinCodeInput').value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{4,6}$/.test(code)) {
+        showToast('Ingresá un código de sala válido (4 a 6 letras/números).');
+        return;
+      }
+      const name = document.getElementById('joinNameInput').value.trim() || state.playerName || 'Jugador';
+      state.playerName = name;
+      localStorage.setItem('sm_player_name', name);
+      Sound.click();
+
+      try {
+        const existing = await dbGetRoom(code);
+        if (!existing) {
+          showToast('No encontramos la sala ' + code + '.');
+          return;
+        }
+        state.room = existing;
+        const players = [...(existing.players || [])];
+        const idx = players.findIndex(p => p.id === state.playerId);
+        if (idx === -1) {
+          players.push({
+            id: state.playerId,
+            name,
+            avatar: state.playerAvatar,
+            hint: '',
+            joinedAt: Date.now()
+          });
+          await dbUpdateRoom({ players });
+        } else {
+          players[idx] = { ...players[idx], name, avatar: state.playerAvatar };
+          await dbUpdateRoom({ players });
+        }
+        history.replaceState(null, '', '?sala=' + code + (state.demoMode ? '&demo=1' : ''));
+        subscribeRoom(code);
+        renderAll();
+        showToast('Te uniste a la sala ' + code + '.');
+      } catch (err) {
+        console.error(err);
+        showToast('Error al unirse a la sala.');
+      }
+    }
+
+    function leaveRoom() {
+      unsubscribeRoom();
+      state.room = null;
+      history.replaceState(null, '', state.demoMode ? '?demo=1' : location.pathname);
+      renderAll();
+    }
+
+    /* ============================================================
+       8. EVENT BINDINGS & BOOTSTRAP
+       ============================================================ */
+    function bindEvents() {
+      document.getElementById('btnSound').onclick = () => {
+        Sound.toggle();
+        renderSoundBtn();
+      };
+
+      document.getElementById('btnHelp').onclick = () => {
+        Sound.click();
+        document.getElementById('helpModal').classList.add('open');
+      };
+      document.getElementById('btnCloseHelp').onclick = () => {
+        Sound.click();
+        document.getElementById('helpModal').classList.remove('open');
+      };
+      document.getElementById('btnOkHelp').onclick = () => {
+        Sound.click();
+        document.getElementById('helpModal').classList.remove('open');
+      };
+
+      document.getElementById('btnToggleDemo').onclick = () => {
+        Sound.click();
+        state.demoMode = !state.demoMode;
+        initTransport();
+        document.getElementById('btnToggleDemo').textContent = state.demoMode
+          ? 'VOLVER A MODO ONLINE'
+          : 'USAR MODO PRUEBA LOCAL';
+        showToast(state.demoMode ? 'Modo Local activo: abrí otra pestaña con el mismo link.' : 'Modo Online activo.');
+      };
+
+      document.getElementById('homeHostOnlyToggle').onclick = () => {
+        Sound.click();
+        state.homeHostOnly = !state.homeHostOnly;
+        setToggleUI('homeHostOnlyToggle', state.homeHostOnly);
+      };
+
+      document.getElementById('btnCreateRoom').onclick = createRoom;
+      document.getElementById('btnJoinRoom').onclick = () => joinRoom();
+
+      // Lobby
+      document.getElementById('btnCopyCode').onclick = async () => {
+        Sound.click();
+        if (!state.room) return;
+        await navigator.clipboard?.writeText(state.room.code);
+        showToast('Código ' + state.room.code + ' copiado.');
+      };
+      document.getElementById('btnCopyLink').onclick = async () => {
+        Sound.click();
+        if (!state.room) return;
+        const url = location.origin + location.pathname + '?sala=' + state.room.code + (state.demoMode ? '&demo=1' : '');
+        await navigator.clipboard?.writeText(url);
+        showToast('Link de invitación copiado.');
+      };
+      document.getElementById('btnLeaveLobby').onclick = () => { Sound.click(); leaveRoom(); };
+      document.getElementById('lobbyHostOnlyToggle').onclick = async () => {
+        if (!isHost()) return;
+        Sound.click();
+        await dbUpdateRoom({ host_only_drag: !state.room.host_only_drag });
+      };
+      document.getElementById('lobbyProgressiveToggle').onclick = async () => {
+        if (!isHost()) return;
+        Sound.click();
+        const cur = state.room.settings?.progressive !== false;
+        await dbUpdateRoom({ settings: { ...(state.room.settings || {}), progressive: !cur } });
+      };
+      document.getElementById('btnDealStart').onclick = () => dealRound({ resetMind: true });
+
+      // Game
+      document.getElementById('gameHostLockToggle').onclick = async () => {
+        if (!isHost()) return;
+        Sound.click();
+        await dbUpdateRoom({ host_only_drag: !state.room.host_only_drag });
+      };
+      document.getElementById('btnBackLobby').onclick = async () => {
+        Sound.click();
+        if (isHost()) {
+          await dbUpdateRoom({ phase: 'lobby', cards: [], order_ids: [] });
+        } else {
+          leaveRoom();
+        }
+      };
+      document.getElementById('btnPlaceAll').onclick = placeAllUnplaced;
+      document.getElementById('btnRevealOne').onclick = revealNextOne;
+      document.getElementById('btnRevealAll').onclick = revealAllStaggered;
+      document.getElementById('btnUseShuriken').onclick = useShuriken;
+      document.getElementById('btnNextRound').onclick = () => {
+        const livesLeft = state.room?.settings?.lives ?? 3;
+        dealRound({ resetMind: state.room?.mode === 'the_mind' && livesLeft <= 0 });
+      };
+
+      document.getElementById('btnOverlayHide').onclick = () => {
+        Sound.click();
+        closeDealOverlay(true);
+      };
+      document.getElementById('btnOverlaySkip').onclick = () => {
+        Sound.click();
+        closeDealOverlay(false);
+      };
+
+      document.getElementById('btnRandomPrompt').onclick = async () => {
+        if (!isHost() || !state.room) return;
+        Sound.click();
+        if (state.room.mode === 'momentos') {
+          const settings = { ...(state.room.settings || {}) };
+          const next = pickNextMomento(settings);
+          await dbUpdateRoom({ prompt_text: next, settings });
+        } else {
+          const next = ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)];
+          await dbUpdateRoom({ prompt_text: next });
+        }
+      };
+      document.getElementById('btnCustomPrompt').onclick = async () => {
+        if (!isHost()) return;
+        const custom = prompt('Escribí tu consigna personalizada (1 = mínimo, 100 = máximo):', state.room?.prompt_text || '');
+        if (custom && custom.trim()) {
+          await dbUpdateRoom({ prompt_text: custom.trim() }, 'click');
+        }
+      };
+
+      document.getElementById('btnTogglePrivacy').onclick = () => {
+        Sound.click();
+        state.hideMyCards = !state.hideMyCards;
+        renderGame();
+      };
+
+      document.getElementById('btnSaveHint').onclick = async () => {
+        if (!state.room) return;
+        const hint = document.getElementById('itoHintInput').value.trim();
+        const players = (state.room.players || []).map(p => p.id === state.playerId ? { ...p, hint } : p);
+        await dbUpdateRoom({ players }, 'click');
+        showToast('Pista guardada en tu personaje.');
+      };
+    }
+
+    function renderHomeModeGrid() {
+      renderModeGrid('homeModeGrid', state.selectedMode, (m) => {
+        state.selectedMode = m;
+        renderHomeModeGrid();
+      });
+    }
+
+    function renderHomeDeckGrid() {
+      renderDeckGrid('homeDeckGrid', state.selectedCardStyle, (styleId) => {
+        state.selectedCardStyle = styleId;
+        renderHomeDeckGrid();
+      });
+    }
+
+    async function boot() {
+      initTransport();
+      renderSoundBtn();
+      renderAvatarPickers();
+      renderHomeModeGrid();
+      renderHomeDeckGrid();
+
+      document.getElementById('hostNameInput').value = state.playerName;
+      document.getElementById('joinNameInput').value = state.playerName;
+      bindEvents();
+
+      // Check URL ?sala=XXXX for auto-fill or auto-reconnect
+      const params = new URLSearchParams(location.search);
+      const sala = params.get('sala');
+      if (sala) {
+        document.getElementById('joinCodeInput').value = sala.toUpperCase();
+        // Auto-reconnect if player already belongs to that room
+        try {
+          const existing = await dbGetRoom(sala.toUpperCase());
+          if (existing && (existing.players || []).some(p => p.id === state.playerId)) {
+            state.room = existing;
+            subscribeRoom(existing.code);
+            renderAll();
+          }
+        } catch (_) {}
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

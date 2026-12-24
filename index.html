@@ -384,12 +384,83 @@
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
       gap: 10px;
       margin: 10px 0 14px;
     }
-    @media (max-width: 620px) {
+    @media (max-width: 560px) {
       .mode-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card Deck Art Style Selector */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+    @media (max-width: 560px) {
+      .deck-grid { grid-template-columns: 1fr; }
+    }
+    .deck-opt {
+      background: #F0D6B4;
+      border: 3px solid var(--ink-brown);
+      box-shadow: inset 0 3px 0 var(--panel-light), inset 0 -4px 0 var(--panel-lip);
+      padding: 10px 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      font-family: var(--font-body);
+      color: var(--ink-brown);
+      position: relative;
+    }
+    .deck-opt:hover { background: var(--panel-light); }
+    .deck-opt.selected {
+      background: #E2F0A9;
+      box-shadow: inset 0 3px 0 #F4FBD3, inset 0 -4px 0 var(--sage-on);
+    }
+    .deck-opt.selected::after {
+      content: '✓';
+      font-family: var(--font-display);
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      background: var(--sage-on);
+      color: var(--white);
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+    }
+    .deck-thumb {
+      width: 38px;
+      height: 50px;
+      flex-shrink: 0;
+      border: 2px solid var(--ink-brown);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      position: relative;
+    }
+    .deck-thumb-botanico {
+      background: #E7F2B4;
+      box-shadow: inset 0 0 0 3px #95B454;
+      color: #6B4C35;
+    }
+    .deck-thumb-rpg16 {
+      background: #3B446B;
+      box-shadow: inset 0 0 0 3px #F2C14E;
+      color: #FCE08B;
+    }
+    .deck-thumb-popretro {
+      background: #F7D45E;
+      box-shadow: inset 0 0 0 3px #D96B52;
+      color: #6B4C35;
     }
 
     .mode-card {
@@ -738,10 +809,11 @@
       color: var(--ink-brown);
     }
 
-    /* Mystery Card (?) & Revealed Card */
-    .mini-card {
-      width: 68px;
-      height: 82px;
+    /* ============================================================
+       ARTISTIC PIXEL CARDS (3 THEMES + DYNAMIC RANGE PALETTES)
+       ============================================================ */
+    .art-card {
+      position: relative;
       border: 3px solid var(--ink-brown);
       display: flex;
       flex-direction: column;
@@ -749,46 +821,258 @@
       justify-content: center;
       font-family: var(--font-display);
       font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      user-select: none;
+    }
+    .art-card.size-mini {
+      width: 78px;
+      height: 100px;
+    }
+    .art-card.size-hand {
+      width: 112px;
+      height: 148px;
+      cursor: pointer;
+    }
+    .art-card.size-hero {
+      width: 196px;
+      height: 264px;
+    }
+
+    .art-card-frame {
+      position: absolute;
+      inset: 4px;
+      border: 2px solid currentColor;
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .art-card.size-hero .art-card-frame {
+      inset: 8px;
+      border-width: 3px;
+    }
+    .art-card-corner-tl,
+    .art-card-corner-br {
+      position: absolute;
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1;
+      z-index: 2;
+    }
+    .art-card.size-mini .art-card-corner-tl { top: 5px; left: 6px; font-size: 9px; }
+    .art-card.size-mini .art-card-corner-br { bottom: 5px; right: 6px; font-size: 9px; }
+    .art-card.size-hand .art-card-corner-tl { top: 8px; left: 9px; font-size: 11px; }
+    .art-card.size-hand .art-card-corner-br { bottom: 8px; right: 9px; font-size: 11px; }
+    .art-card.size-hero .art-card-corner-tl { top: 14px; left: 16px; font-size: 16px; }
+    .art-card.size-hero .art-card-corner-br { bottom: 14px; right: 16px; font-size: 16px; }
+
+    .art-card-emblem {
       position: relative;
-      transition: transform 0.25s steps(4);
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      margin-bottom: 2px;
     }
-    .mini-card.mystery {
-      background: var(--cocoa-off);
-      color: var(--panel-light);
-      box-shadow: inset 0 3px 0 #968173, inset 0 -4px 0 var(--cocoa-dark);
-      font-size: 30px;
-      text-shadow: 2px 2px 0 var(--ink-brown);
+    .art-card-num {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-weight: 700;
+      line-height: 1;
     }
-    .mini-card.revealed-ok {
-      background: var(--sage-on);
-      color: var(--white);
-      box-shadow: inset 0 3px 0 var(--sage-hi), inset 0 -4px 0 var(--sage-lip);
-      font-size: 26px;
+    .art-card.size-mini .art-card-num { font-size: 24px; }
+    .art-card.size-hand .art-card-num { font-size: 34px; }
+    .art-card.size-hero .art-card-num { font-size: 56px; }
+
+    .art-card-tier {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      letter-spacing: 0.04em;
+      margin-top: 3px;
+      opacity: 0.9;
+    }
+    .art-card.size-mini .art-card-tier { font-size: 7px; }
+    .art-card.size-hand .art-card-tier { font-size: 9px; }
+    .art-card.size-hero .art-card-tier { font-size: 12px; margin-top: 8px; }
+
+    .art-card-state {
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-family: var(--font-display);
+      font-size: 8px;
+      z-index: 2;
+      opacity: 0.85;
+    }
+
+    /* Mystery Backs per Theme */
+    .art-card.back-botanico {
+      background:
+        repeating-linear-gradient(45deg, rgba(149,180,84,0.16) 0 6px, transparent 6px 12px),
+        #7B685B;
+      color: #F6DFC1;
+      box-shadow: inset 0 3px 0 #9A8577, inset 0 -5px 0 #59493E;
+    }
+    .art-card.back-rpg16 {
+      background:
+        repeating-linear-gradient(135deg, rgba(242,193,78,0.12) 0 6px, transparent 6px 12px),
+        #353E63;
+      color: #FCE08B;
+      box-shadow: inset 0 0 0 4px #F2C14E, inset 0 0 0 7px #262C47;
+    }
+    .art-card.back-popretro {
+      background:
+        repeating-linear-gradient(45deg, #D96B52 0 8px, #E78267 8px 16px);
+      color: #FFF7D6;
+      box-shadow: inset 0 0 0 4px #F2C14E, inset 0 -5px 0 #A94B35;
+    }
+    .art-card-q {
+      font-family: var(--font-display);
       text-shadow: 2px 2px 0 var(--ink-brown);
+      line-height: 1;
+      z-index: 2;
+    }
+    .art-card.size-mini .art-card-q { font-size: 26px; }
+    .art-card.size-hand .art-card-q { font-size: 36px; }
+    .art-card.size-hero .art-card-q { font-size: 62px; }
+
+    /* Revealed Verdict Ring */
+    .art-card-wrap {
+      position: relative;
+      display: inline-block;
+    }
+    .art-card-wrap.rev-ok .art-card {
+      box-shadow: 0 0 0 3px var(--sage-on);
       animation: cardPop 0.28s steps(4);
     }
-    .mini-card.revealed-err {
-      background: var(--terra-err);
-      color: var(--white);
-      box-shadow: inset 0 3px 0 var(--terra-hi), inset 0 -4px 0 var(--terra-lip);
-      font-size: 26px;
-      text-shadow: 2px 2px 0 var(--ink-brown);
+    .art-card-wrap.rev-err .art-card {
+      box-shadow: 0 0 0 3px var(--terra-err);
       animation: cardShake 0.32s steps(4);
     }
+
     .verdict-pip {
       position: absolute;
       bottom: -8px;
       right: -8px;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border: 2px solid var(--ink-brown);
       display: grid;
       place-items: center;
-      font-size: 12px;
+      font-family: var(--font-display);
+      font-size: 13px;
       color: var(--white);
+      z-index: 5;
     }
-    .verdict-pip.ok { background: var(--sage-lip); }
-    .verdict-pip.err { background: var(--terra-lip); }
+    .verdict-pip.ok { background: var(--sage-on); }
+    .verdict-pip.err { background: var(--terra-err); }
+
+    /* ============================================================
+       3-SECOND PROTAGONIST 3D FLIP OVERLAY
+       ============================================================ */
+    .deal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(107, 76, 53, 0.78);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 20px;
+      z-index: 9500;
+    }
+    .deal-overlay.open {
+      display: flex;
+      animation: overlayFadeIn 0.22s ease-out;
+    }
+    .deal-overlay.closing {
+      animation: overlayFadeOut 0.32s ease-in forwards;
+    }
+    .deal-title {
+      font-family: var(--font-display);
+      font-size: clamp(14px, 4vw, 20px);
+      color: var(--white);
+      text-shadow: 3px 3px 0 var(--ink-brown);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+    .deal-cards-stage {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      perspective: 1100px;
+    }
+    .flip-scene {
+      width: 196px;
+      height: 264px;
+      perspective: 1100px;
+    }
+    .flip-scene.compact {
+      width: 136px;
+      height: 184px;
+    }
+    .flip-card-3d {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: dealWobble 0.9s steps(6);
+    }
+    .flip-card-3d.flipped {
+      animation: none;
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flip-face .art-card {
+      width: 100%;
+      height: 100%;
+    }
+    .flip-front {
+      transform: rotateY(180deg);
+    }
+    .deal-progress-bar {
+      width: 220px;
+      height: 14px;
+      background: var(--cocoa-dark);
+      border: 3px solid var(--panel-light);
+      overflow: hidden;
+    }
+    .deal-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--sage-hi);
+      transition: width 2.9s linear;
+    }
+    .deal-progress-fill.running {
+      width: 100%;
+    }
+
+    @keyframes overlayFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes overlayFadeOut {
+      from { opacity: 1; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.92); }
+    }
+    @keyframes dealWobble {
+      0% { transform: scale(0.7) rotate(-4deg); }
+      35% { transform: scale(1.04) rotate(3deg); }
+      65% { transform: scale(0.98) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
 
     @keyframes cardPop {
       0% { transform: scaleY(0.2); }
@@ -1041,6 +1325,11 @@
                 <div class="mode-grid" id="homeModeGrid"></div>
               </div>
 
+              <div>
+                <div class="muted">Diseño artístico de las cartas</div>
+                <div class="deck-grid" id="homeDeckGrid"></div>
+              </div>
+
               <div class="row-gap" style="justify-content: space-between;">
                 <label class="px-toggle-wrap" id="homeHostOnlyWrap">
                   <button type="button" class="px-toggle" id="homeHostOnlyToggle" aria-pressed="false">
@@ -1105,6 +1394,10 @@
           <div class="px-panel col-gap" id="lobbyHostControls">
             <h2 class="sec-title" style="margin:0;">CONFIGURACIÓN DE LA PARTIDA</h2>
             <div class="mode-grid" id="lobbyModeGrid"></div>
+            <div>
+              <div class="muted">Diseño artístico de las cartas</div>
+              <div class="deck-grid" id="lobbyDeckGrid"></div>
+            </div>
 
             <div class="row-gap" style="justify-content:space-between;">
               <label class="px-toggle-wrap">
@@ -1158,12 +1451,12 @@
             </div>
           </div>
 
-          <!-- ITO PROMPT BANNER -->
+          <!-- ITO / MOMENTOS PROMPT BANNER -->
           <div class="ito-banner hidden" id="itoBanner">
             <div style="flex:1;min-width:220px;">
-              <div style="font-family:var(--font-display);font-size:10px;color:var(--ink-soft);">CONSIGNA DE LA RONDA</div>
+              <div style="font-family:var(--font-display);font-size:10px;color:var(--ink-soft);" id="itoPromptLabel">CONSIGNA DE LA RONDA</div>
               <div class="ito-prompt-text" id="itoPromptText">...</div>
-              <div class="ito-scale">1 = MÍNIMO &nbsp;◀────────▶&nbsp; 100 = MÁXIMO</div>
+              <div class="ito-scale" id="itoScaleText">1 = MÍNIMO &nbsp;◀────────▶&nbsp; 100 = MÁXIMO</div>
             </div>
             <div class="row-gap hidden" id="itoHostBtns">
               <button class="px-btn px-btn-sm" id="btnRandomPrompt">SORTEAR OTRA</button>
@@ -1253,6 +1546,19 @@
     </div>
   </div>
 
+  <!-- 3-SECOND PROTAGONIST CARD FLIP OVERLAY -->
+  <div class="deal-overlay" id="dealOverlay" aria-live="polite">
+    <div class="deal-title" id="dealOverlayTitle">REPARTIENDO TU CARTA...</div>
+    <div class="deal-cards-stage" id="dealCardsStage"></div>
+    <div class="deal-progress-bar">
+      <div class="deal-progress-fill" id="dealProgressFill"></div>
+    </div>
+    <div class="row-gap">
+      <button type="button" class="px-btn px-btn-sm px-btn-danger" id="btnOverlayHide">TAPAR AHORA (PRIVACIDAD)</button>
+      <button type="button" class="px-btn px-btn-sm" id="btnOverlaySkip">IR A LA MESA ▶</button>
+    </div>
+  </div>
+
   <!-- TOAST -->
   <div class="toast" id="toast"></div>
 
@@ -1265,6 +1571,11 @@
 
     const GAME_MODES = [
       {
+        id: 'momentos',
+        name: 'Momentos (50)',
+        desc: '50 experiencias cronológicas (1 = Recién arranca · 50 = Mitad · 100 = Terminando).'
+      },
+      {
         id: 'libre',
         name: 'Libre',
         desc: '1 carta (1-100) por jugador. Ordenan con ? y revelan sin presión.'
@@ -1276,9 +1587,68 @@
       },
       {
         id: 'ito',
-        name: 'Ito · Pistas',
-        desc: '1 carta + consigna temática para dar pistas sin decir el número.'
+        name: 'Ito · Escalas',
+        desc: '1 carta + consigna de escala (1 = Mínimo · 100 = Máximo).'
       }
+    ];
+
+    const CARD_STYLES = [
+      { id: 'botanico', name: 'Botánico', desc: 'Hojitas y color por rango' },
+      { id: 'rpg16', name: 'RPG 16-bit', desc: 'Gemas y rareza SNES' },
+      { id: 'popretro', name: 'Pop Retro', desc: 'Colores vibrantes arcade' }
+    ];
+
+    const MOMENTOS_PROMPTS = [
+      'Ir al cine',
+      'Hacer un asado con amigos',
+      'Un viaje en avión',
+      'Ir a un recital',
+      'Una primera cita',
+      'Rendir un final en la facultad',
+      'Ir a la playa un domingo de verano',
+      'Salir a bailar (desde la previa hasta volver)',
+      'Ir a ver a tu equipo a la cancha',
+      'Mudarte a una casa nueva',
+      'Un viaje largo en ruta con amigos',
+      'Celebrar tu cumpleaños',
+      'Ir al supermercado a hacer la compra del mes',
+      'Una entrevista de trabajo',
+      'Empezar el gimnasio en enero',
+      'Organizar una fiesta sorpresa',
+      'Ir a acampar a la montaña',
+      'Cocinar una comida elaborada desde cero',
+      'Un día completo de lluvia en casa',
+      'Ir a una boda o casamiento',
+      'Hacer un trámite eterno en un banco u oficina',
+      'Adoptar una mascota y traerla a casa',
+      'Jugar un partido de fútbol 5 con amigos',
+      'Armar las valijas e irse de vacaciones',
+      'Ir al dentista o médico',
+      'Una noche de Navidad en familia',
+      'Aprender a manejar un auto',
+      'Comprar un mueble desarmado y armarlo',
+      'Ir a un parque de diversiones',
+      'Una maratón de tu serie favorita',
+      'Hacer una torta de cumpleaños',
+      'Un corte de luz en todo el barrio',
+      'Ir a una feria o mercado de pulgas',
+      'El primer día de clases o trabajo nuevo',
+      'Preparar y tomar unos mates en la plaza',
+      'Ir a la peluquería a hacerse un cambio de look',
+      'Jugar un partido de truco reñido',
+      'Salir a correr una maratón',
+      'Un fin de semana en una cabaña',
+      'Pedir delivery cuando tenés mucha hambre',
+      'Ir a un karaoke con amigos',
+      'Limpiar a fondo toda la casa un sábado',
+      'Recibir visitas inesperadas en tu casa',
+      'Una salida de bar o boliche en vacaciones',
+      'Esperar un paquete que compraste por internet',
+      'Hacer un picnic al aire libre',
+      'Una noche de insomnio total',
+      'Ir a un museo o exposición',
+      'El último día de vacaciones antes de volver',
+      'Año Nuevo (desde las 20 hs hasta el amanecer)'
     ];
 
     const ITO_PROMPTS = [
@@ -1506,9 +1876,12 @@
       playerId: localStorage.getItem('sm_player_id') || ('p_' + Math.random().toString(36).slice(2, 10)),
       playerName: localStorage.getItem('sm_player_name') || '',
       playerAvatar: localStorage.getItem('sm_player_avatar') || 'sprout',
-      selectedMode: 'libre',
+      selectedMode: 'momentos',
+      selectedCardStyle: 'botanico',
       homeHostOnly: false,
       hideMyCards: false,
+      seenRoundId: null,
+      dealTimers: [],
       demoMode: new URLSearchParams(location.search).get('demo') === '1',
       sbUrl: DEFAULT_SUPABASE_URL,
       sbKey: DEFAULT_SUPABASE_KEY,
@@ -1724,6 +2097,144 @@
       };
     }
 
+    function pickNextMomento(settings) {
+      let used = Array.isArray(settings.usedMomentos) ? [...settings.usedMomentos] : [];
+      if (used.length >= MOMENTOS_PROMPTS.length) used = [];
+      const available = [];
+      for (let i = 0; i < MOMENTOS_PROMPTS.length; i++) {
+        if (!used.includes(i)) available.push(i);
+      }
+      const chosenIdx = available[Math.floor(Math.random() * available.length)];
+      used.push(chosenIdx);
+      settings.usedMomentos = used;
+      return MOMENTOS_PROMPTS[chosenIdx];
+    }
+
+    function getCardThemeSpec(styleId, value) {
+      const n = Number(value) || 1;
+      if (styleId === 'rpg16') {
+        if (n <= 25) return { bg: '#F3E3C8', inner: '#BD8D65', text: '#6B4C35', badge: '★ COMÚN', icon: 'shield', iconColor: '#BD8D65' };
+        if (n <= 50) return { bg: '#E3F2DD', inner: '#569C65', text: '#2E5E3A', badge: '★★ RARA', icon: 'gem', iconColor: '#569C65' };
+        if (n <= 75) return { bg: '#DCEAF7', inner: '#4D7EC2', text: '#264675', badge: '★★★ ÉPICA', icon: 'gem', iconColor: '#4D7EC2' };
+        return { bg: '#FBF0C4', inner: '#8E54B5', text: '#572D75', badge: '★★★★ LEG.', icon: 'crown', iconColor: '#C48F28' };
+      }
+      if (styleId === 'popretro') {
+        if (n <= 20) return { bg: '#BCE4F5', inner: '#4A9BC2', text: '#28536B', badge: 'POP · I', icon: 'star', iconColor: '#4A9BC2' };
+        if (n <= 40) return { bg: '#C6EDC2', inner: '#5EA862', text: '#2D5E30', badge: 'POP · II', icon: 'star', iconColor: '#5EA862' };
+        if (n <= 60) return { bg: '#FCE797', inner: '#D99B26', text: '#6B4C35', badge: 'POP · III', icon: 'star', iconColor: '#D99B26' };
+        if (n <= 80) return { bg: '#FAC4AD', inner: '#D96B52', text: '#733022', badge: 'POP · IV', icon: 'star', iconColor: '#D96B52' };
+        return { bg: '#F5C4E0', inner: '#C45B9A', text: '#6E2652', badge: 'POP · V', icon: 'star', iconColor: '#C45B9A' };
+      }
+      // Default: botanico (Sprout Lands Cozy)
+      if (n <= 25) return { bg: '#D7EFE8', inner: '#6FB0A2', text: '#35665C', badge: 'BRISA', icon: 'leaf', iconColor: '#6FB0A2' };
+      if (n <= 50) return { bg: '#E7F2B4', inner: '#95B454', text: '#536B24', badge: 'PRADERA', icon: 'sprout', iconColor: '#95B454' };
+      if (n <= 75) return { bg: '#FCE2BD', inner: '#E09A50', text: '#7D4B1B', badge: 'SOL', icon: 'flower', iconColor: '#E09A50' };
+      return { bg: '#F9D0C6', inner: '#D96B52', text: '#7D3020', badge: 'BAYA', icon: 'berry', iconColor: '#D96B52' };
+    }
+
+    function cardEmblemSvg(kind, color, size = 18) {
+      const svgs = {
+        leaf: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="4" height="2" fill="${color}"/><rect x="2" y="3" width="6" height="3" fill="${color}"/><rect x="2" y="6" width="4" height="2" fill="${color}"/><rect x="1" y="8" width="2" height="1" fill="#6B4C35"/><rect x="4" y="4" width="2" height="1" fill="#FFFFFF"/></svg>`,
+        sprout: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="5" width="2" height="4" fill="#6B4C35"/><rect x="1" y="2" width="3" height="3" fill="${color}"/><rect x="6" y="1" width="3" height="3" fill="${color}"/><rect x="3" y="4" width="4" height="2" fill="${color}"/></svg>`,
+        flower: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="2" height="2" fill="${color}"/><rect x="4" y="7" width="2" height="2" fill="${color}"/><rect x="1" y="4" width="2" height="2" fill="${color}"/><rect x="7" y="4" width="2" height="2" fill="${color}"/><rect x="3" y="3" width="4" height="4" fill="#FCE08B"/><rect x="4" y="4" width="2" height="2" fill="#6B4C35"/></svg>`,
+        berry: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="3" y="1" width="4" height="2" fill="#95B454"/><rect x="2" y="3" width="6" height="5" fill="${color}"/><rect x="3" y="8" width="4" height="1" fill="${color}"/><rect x="3" y="4" width="1" height="1" fill="#FFFFFF"/></svg>`,
+        shield: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="2" y="1" width="6" height="5" fill="${color}"/><rect x="3" y="6" width="4" height="2" fill="${color}"/><rect x="4" y="8" width="2" height="1" fill="${color}"/><rect x="4" y="2" width="2" height="4" fill="#FFFFFF"/></svg>`,
+        gem: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="2" height="2" fill="${color}"/><rect x="2" y="3" width="6" height="4" fill="${color}"/><rect x="4" y="7" width="2" height="2" fill="${color}"/><rect x="3" y="3" width="2" height="2" fill="#FFFFFF"/></svg>`,
+        crown: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="1" y="3" width="2" height="5" fill="${color}"/><rect x="4" y="2" width="2" height="6" fill="${color}"/><rect x="7" y="3" width="2" height="5" fill="${color}"/><rect x="1" y="6" width="8" height="2" fill="#F2C14E"/><rect x="4" y="4" width="2" height="1" fill="#FFFFFF"/></svg>`,
+        star: `<svg width="${size}" height="${size}" viewBox="0 0 10 10" shape-rendering="crispEdges"><rect x="4" y="1" width="2" height="8" fill="${color}"/><rect x="1" y="4" width="8" height="2" fill="${color}"/><rect x="3" y="3" width="4" height="4" fill="${color}"/><rect x="4" y="4" width="2" height="2" fill="#FFFFFF"/></svg>`
+      };
+      return svgs[kind] || svgs.sprout;
+    }
+
+    function renderArtCardFront(value, styleId = 'botanico', size = 'mini', stateLabel = '') {
+      const spec = getCardThemeSpec(styleId, value);
+      const emSize = size === 'hero' ? 36 : (size === 'hand' ? 22 : 16);
+      return `
+        <div class="art-card size-${size}" style="background:${spec.bg};color:${spec.text};box-shadow:inset 0 0 0 3px ${spec.inner};">
+          <div class="art-card-frame" style="border-color:${spec.inner};"></div>
+          <span class="art-card-corner-tl">${value}</span>
+          <span class="art-card-corner-br">${value}</span>
+          <div class="art-card-emblem">${cardEmblemSvg(spec.icon, spec.iconColor, emSize)}</div>
+          <div class="art-card-num">${value}</div>
+          <div class="art-card-tier">${spec.badge}</div>
+          ${stateLabel ? `<div class="art-card-state">${stateLabel}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function renderArtCardBack(styleId = 'botanico', size = 'mini', stateLabel = '') {
+      const iconKind = styleId === 'rpg16' ? 'gem' : (styleId === 'popretro' ? 'star' : 'sprout');
+      const iconCol = styleId === 'rpg16' ? '#FCE08B' : (styleId === 'popretro' ? '#FCE08B' : '#B0CE6B');
+      const emSize = size === 'hero' ? 32 : (size === 'hand' ? 20 : 14);
+      return `
+        <div class="art-card size-${size} back-${styleId}">
+          <div class="art-card-frame"></div>
+          <div class="art-card-emblem">${cardEmblemSvg(iconKind, iconCol, emSize)}</div>
+          <div class="art-card-q">?</div>
+          ${stateLabel ? `<div class="art-card-state">${stateLabel}</div>` : ''}
+        </div>
+      `;
+    }
+
+    function closeDealOverlay(activatePrivacy = false) {
+      state.dealTimers.forEach(t => clearTimeout(t));
+      state.dealTimers = [];
+      const overlay = document.getElementById('dealOverlay');
+      if (activatePrivacy) {
+        state.hideMyCards = true;
+        renderGame();
+      }
+      if (!overlay.classList.contains('open')) return;
+      overlay.classList.add('closing');
+      setTimeout(() => {
+        overlay.classList.remove('open', 'closing');
+      }, 280);
+    }
+
+    function triggerDealOverlay(myCards, styleId) {
+      if (!myCards || myCards.length === 0) return;
+      state.dealTimers.forEach(t => clearTimeout(t));
+      state.dealTimers = [];
+
+      const overlay = document.getElementById('dealOverlay');
+      const stage = document.getElementById('dealCardsStage');
+      const title = document.getElementById('dealOverlayTitle');
+      const fill = document.getElementById('dealProgressFill');
+      const compact = myCards.length > 1;
+      const cardSize = compact ? 'hand' : 'hero';
+
+      title.textContent = myCards.length > 1 ? 'REPARTIENDO TUS CARTAS...' : 'REPARTIENDO TU CARTA...';
+      stage.innerHTML = myCards.map(c => `
+        <div class="flip-scene ${compact ? 'compact' : ''}">
+          <div class="flip-card-3d">
+            <div class="flip-face flip-back">${renderArtCardBack(styleId, cardSize)}</div>
+            <div class="flip-face flip-front">${renderArtCardFront(c.value, styleId, cardSize)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      fill.classList.remove('running');
+      overlay.classList.remove('closing');
+      overlay.classList.add('open');
+
+      // Kick off 3-second progress bar
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => fill.classList.add('running'));
+      });
+
+      // t = 1.0s: 3D flip to reveal secret number
+      state.dealTimers.push(setTimeout(() => {
+        Sound.ok();
+        title.textContent = myCards.length > 1 ? '¡ESTAS SON TUS CARTAS SECRETAS!' : '¡ESTA ES TU CARTA SECRETA!';
+        stage.querySelectorAll('.flip-card-3d').forEach(el => el.classList.add('flipped'));
+      }, 950));
+
+      // t = 3.0s: auto-settle into the game table
+      state.dealTimers.push(setTimeout(() => {
+        closeDealOverlay(false);
+      }, 3050));
+    }
+
     async function dealRound({ resetMind = false } = {}) {
       if (!isHost() || !state.room) return;
       const room = state.room;
@@ -1733,12 +2244,13 @@
         return;
       }
 
-      const settings = { ...(room.settings || { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true }) };
+      const settings = { ...(room.settings || { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true, cardStyle: 'botanico' }) };
       if (resetMind) {
         settings.level = 1;
         settings.lives = 3;
         settings.shurikens = 1;
       }
+      settings.roundId = 'r_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
 
       const cardsPerPlayer = (room.mode === 'the_mind' && settings.progressive !== false)
         ? Math.min(settings.level || 1, Math.floor(100 / players.length))
@@ -1761,26 +2273,28 @@
             cardId: 'c_' + p.id + '_' + k + '_' + Math.random().toString(36).slice(2, 6),
             playerId: p.id,
             value: pool[idx++],
-            placed: true, // Start directly on the line with ? so players can immediately reorder!
+            placed: true,
             revealed: false
           });
         }
       }
 
-      // Shuffle initial visual order on the placer so positions give away zero info
       const orderIds = dealt.map(c => c.cardId);
       for (let i = orderIds.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [orderIds[i], orderIds[j]] = [orderIds[j], orderIds[i]];
       }
 
-      // Clear previous hints
       const cleanPlayers = players.map(p => ({ ...p, hint: '' }));
-      const promptText = room.mode === 'ito'
-        ? ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)]
-        : '';
+      let promptText = '';
+      if (room.mode === 'momentos') {
+        promptText = pickNextMomento(settings);
+      } else if (room.mode === 'ito') {
+        promptText = ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)];
+      }
 
       state.lastRevealedId = null;
+      state.hideMyCards = false;
       await dbUpdateRoom({
         phase: 'playing',
         settings,
@@ -2012,6 +2526,26 @@
       });
     }
 
+    function renderDeckGrid(containerId, currentStyle, onSelect) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = CARD_STYLES.map(cs => `
+        <button type="button" class="deck-opt ${currentStyle === cs.id ? 'selected' : ''}" data-deck="${cs.id}">
+          <span class="deck-thumb deck-thumb-${cs.id}">${cs.id === 'rpg16' ? '★' : (cs.id === 'popretro' ? '42' : '♣')}</span>
+          <div style="min-width:0;">
+            <div class="mode-name">${cs.name}</div>
+            <div class="mode-desc">${cs.desc}</div>
+          </div>
+        </button>
+      `).join('');
+      el.querySelectorAll('.deck-opt').forEach(btn => {
+        btn.onclick = () => {
+          Sound.click();
+          onSelect(btn.dataset.deck);
+        };
+      });
+    }
+
     function renderModeGrid(containerId, currentMode, onSelect) {
       const el = document.getElementById(containerId);
       el.innerHTML = GAME_MODES.map(m => `
@@ -2085,6 +2619,9 @@
         renderModeGrid('lobbyModeGrid', r.mode, async (newMode) => {
           await dbUpdateRoom({ mode: newMode }, 'click');
         });
+        renderDeckGrid('lobbyDeckGrid', r.settings?.cardStyle || 'botanico', async (newStyle) => {
+          await dbUpdateRoom({ settings: { ...(r.settings || {}), cardStyle: newStyle } }, 'click');
+        });
         setToggleUI('lobbyHostOnlyToggle', !!r.host_only_drag);
         setToggleUI('lobbyProgressiveToggle', r.settings?.progressive !== false);
         document.getElementById('mindOptionsWrap').classList.toggle('hidden', r.mode !== 'the_mind');
@@ -2130,13 +2667,24 @@
       lockWrap.classList.toggle('hidden', !host);
       setToggleUI('gameHostLockToggle', !!r.host_only_drag);
 
-      // Ito Prompt
+      // Ito / Momentos Prompt
       const itoBanner = document.getElementById('itoBanner');
       const itoHintWrap = document.getElementById('itoHintWrap');
-      if (r.mode === 'ito') {
+      const isPromptMode = r.mode === 'ito' || r.mode === 'momentos';
+      if (isPromptMode) {
         itoBanner.classList.remove('hidden');
         itoHintWrap.classList.remove('hidden');
+        const usedCount = Array.isArray(r.settings?.usedMomentos) ? r.settings.usedMomentos.length : 1;
+        document.getElementById('itoPromptLabel').textContent = r.mode === 'momentos'
+          ? `MOMENTO DE LA RONDA (${usedCount}/${MOMENTOS_PROMPTS.length})`
+          : 'CONSIGNA DE LA RONDA';
         document.getElementById('itoPromptText').textContent = r.prompt_text || 'Consigna libre';
+        document.getElementById('itoScaleText').textContent = r.mode === 'momentos'
+          ? '1 = RECIÉN ARRANCA  ◀── 50 = PLENO MOMENTO ──▶  100 = TERMINANDO'
+          : '1 = MÍNIMO  ◀────────▶  100 = MÁXIMO';
+        document.getElementById('itoHintInput').placeholder = r.mode === 'momentos'
+          ? 'Escribí tu momento (ej: Me estoy vistiendo en casa)'
+          : 'Escribí tu pista sin decir el número (ej: Café con leche)';
         document.getElementById('itoHostBtns').classList.toggle('hidden', !host);
       } else {
         itoBanner.classList.add('hidden');
@@ -2190,6 +2738,7 @@
       }
 
       // Render Character Placer Track
+      const cardStyle = r.settings?.cardStyle || 'botanico';
       const track = document.getElementById('orderTrack');
       const draggableNow = canDrag();
       if (!r.order_ids || r.order_ids.length === 0) {
@@ -2206,11 +2755,13 @@
           const revStatus = evalRes.results[cid]; // 'ok' | 'err' | undefined
 
           const cardHtml = card.revealed
-            ? `<div class="mini-card ${revStatus === 'err' ? 'revealed-err' : 'revealed-ok'}">
-                <span>${card.value}</span>
+            ? `<div class="art-card-wrap ${revStatus === 'err' ? 'rev-err' : 'rev-ok'}">
+                ${renderArtCardFront(card.value, cardStyle, 'mini')}
                 <span class="verdict-pip ${revStatus === 'err' ? 'err' : 'ok'}">${revStatus === 'err' ? '✗' : '✓'}</span>
               </div>`
-            : `<div class="mini-card mystery" title="Carta oculta hasta revelar">?</div>`;
+            : `<div class="art-card-wrap" title="Carta oculta hasta revelar">
+                ${renderArtCardBack(cardStyle, 'mini')}
+              </div>`;
 
           const token = document.createElement('div');
           token.className = `char-token ${draggableNow ? 'draggable' : ''} ${state.lastRevealedId === cid ? 'just-revealed' : ''}`;
@@ -2220,7 +2771,7 @@
             ${isMe ? '<span class="you-badge">TÚ</span>' : ''}
             ${getAvatarSvg(player.avatar, 42)}
             <div class="token-name">${escapeHtml(player.name)}</div>
-            ${r.mode === 'ito' && player.hint ? `<div class="token-hint" title="${escapeHtml(player.hint)}">${escapeHtml(player.hint)}</div>` : ''}
+            ${isPromptMode && player.hint ? `<div class="token-hint" title="${escapeHtml(player.hint)}">${escapeHtml(player.hint)}</div>` : ''}
             ${cardHtml}
             ${draggableNow ? `
               <div class="token-controls">
@@ -2272,20 +2823,28 @@
       const handRow = document.getElementById('myHandRow');
       document.getElementById('btnTogglePrivacy').textContent = state.hideMyCards ? 'MOSTRAR' : 'OCULTAR';
 
+      // Trigger 3-second protagonist 3D flip animation on new round start!
+      const roundId = r.settings?.roundId;
+      if (roundId && roundId !== state.seenRoundId && r.phase === 'playing' && myCards.length > 0) {
+        state.seenRoundId = roundId;
+        triggerDealOverlay(myCards, cardStyle);
+      }
+
       if (myCards.length === 0) {
         handRow.innerHTML = `<div class="muted">No tenés cartas asignadas en esta ronda (espectador).</div>`;
       } else {
         handRow.innerHTML = myCards.map(c => {
           const isPlaced = r.order_ids.includes(c.cardId);
+          const lbl = c.revealed ? 'REVELADA' : (isPlaced ? 'EN LÍNEA (?)' : 'EN MANO');
           return `
-            <div class="secret-card ${state.hideMyCards ? 'hidden-card' : ''}" data-my-card="${c.cardId}" title="Tocá para ocultar o mostrar">
-              <span class="secret-card-corner">${state.hideMyCards ? '?' : c.value}</span>
-              <span class="secret-card-num">${state.hideMyCards ? '?' : c.value}</span>
-              <span class="secret-card-state">${c.revealed ? 'REVELADA' : (isPlaced ? 'EN LÍNEA (?)' : 'EN MANO')}</span>
+            <div class="secret-card-slot" data-my-card="${c.cardId}" title="Tocá para ocultar o mostrar">
+              ${state.hideMyCards
+                ? renderArtCardBack(cardStyle, 'hand', 'OCULTA')
+                : renderArtCardFront(c.value, cardStyle, 'hand', lbl)}
             </div>
           `;
         }).join('');
-        handRow.querySelectorAll('.secret-card').forEach(el => {
+        handRow.querySelectorAll('.secret-card-slot').forEach(el => {
           el.onclick = () => {
             Sound.click();
             state.hideMyCards = !state.hideMyCards;
@@ -2346,7 +2905,7 @@
         mode: state.selectedMode,
         phase: 'lobby',
         host_only_drag: state.homeHostOnly,
-        settings: { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true },
+        settings: { min: 1, max: 100, lives: 3, shurikens: 1, level: 1, progressive: true, cardStyle: state.selectedCardStyle, usedMomentos: [] },
         prompt_text: '',
         players: [{
           id: state.playerId,
@@ -2514,11 +3073,26 @@
         dealRound({ resetMind: state.room?.mode === 'the_mind' && livesLeft <= 0 });
       };
 
-      document.getElementById('btnRandomPrompt').onclick = async () => {
-        if (!isHost()) return;
+      document.getElementById('btnOverlayHide').onclick = () => {
         Sound.click();
-        const next = ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)];
-        await dbUpdateRoom({ prompt_text: next });
+        closeDealOverlay(true);
+      };
+      document.getElementById('btnOverlaySkip').onclick = () => {
+        Sound.click();
+        closeDealOverlay(false);
+      };
+
+      document.getElementById('btnRandomPrompt').onclick = async () => {
+        if (!isHost() || !state.room) return;
+        Sound.click();
+        if (state.room.mode === 'momentos') {
+          const settings = { ...(state.room.settings || {}) };
+          const next = pickNextMomento(settings);
+          await dbUpdateRoom({ prompt_text: next, settings });
+        } else {
+          const next = ITO_PROMPTS[Math.floor(Math.random() * ITO_PROMPTS.length)];
+          await dbUpdateRoom({ prompt_text: next });
+        }
       };
       document.getElementById('btnCustomPrompt').onclick = async () => {
         if (!isHost()) return;
@@ -2550,11 +3124,19 @@
       });
     }
 
+    function renderHomeDeckGrid() {
+      renderDeckGrid('homeDeckGrid', state.selectedCardStyle, (styleId) => {
+        state.selectedCardStyle = styleId;
+        renderHomeDeckGrid();
+      });
+    }
+
     async function boot() {
       initTransport();
       renderSoundBtn();
       renderAvatarPickers();
       renderHomeModeGrid();
+      renderHomeDeckGrid();
 
       document.getElementById('hostNameInput').value = state.playerName;
       document.getElementById('joinNameInput').value = state.playerName;

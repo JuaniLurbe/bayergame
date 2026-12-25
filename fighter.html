@@ -364,6 +364,120 @@
     .toast.show { display: block; }
 
     /* ============================================================
+       ARCADE BOOT LOADER & VS PRE-FIGHT LOADING SCREEN
+       ============================================================ */
+    .boot-loader,
+    .vs-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background:
+        repeating-linear-gradient(135deg, rgba(252,224,139,0.06) 0 12px, transparent 12px 24px),
+        #0D1326;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .boot-loader.hidden,
+    .vs-loader.hidden { display: none !important; }
+
+    .loader-logo {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 6vw, 36px);
+      color: var(--gold-star);
+      text-shadow: 4px 4px 0 var(--ink-brown);
+      letter-spacing: 0.06em;
+    }
+    .loader-sub {
+      font-family: var(--font-display);
+      font-size: 11px;
+      color: var(--off-white);
+      letter-spacing: 0.1em;
+    }
+    .loader-bar-wrap {
+      width: min(320px, 84vw);
+      height: 20px;
+      background: #1B2033;
+      border: 3px solid var(--gold-star);
+      box-shadow: 0 0 0 3px var(--ink-brown);
+      padding: 2px;
+      overflow: hidden;
+    }
+    .loader-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(90deg, var(--sage-on) 0 14px, var(--sage-hi) 14px 18px);
+      transition: width 0.22s steps(6);
+    }
+    .vs-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: repeating-linear-gradient(90deg, var(--gold-star) 0 14px, var(--terra-err) 14px 20px);
+    }
+    .vs-bar-fill.run {
+      animation: vsLoadFill 1.35s linear forwards;
+    }
+    @keyframes vsLoadFill {
+      from { width: 4%; }
+      to { width: 100%; }
+    }
+
+    .vs-stage {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 5vw, 44px);
+      width: 100%;
+      max-width: 720px;
+    }
+    .vs-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+    .vs-side.left { animation: slideInL 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .vs-side.right { animation: slideInR 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .vs-sprite {
+      height: clamp(92px, 28vh, 148px);
+      width: auto;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 8px rgba(252,224,139,0.5));
+    }
+    .vs-side.right .vs-sprite { transform: scaleX(-1); }
+    .vs-name {
+      font-family: var(--font-display);
+      font-size: clamp(13px, 3.2vw, 20px);
+      color: var(--white);
+      text-shadow: 2px 2px 0 var(--ink-brown);
+    }
+    .vs-role {
+      font-family: var(--font-display);
+      font-size: 9px;
+      color: var(--gold-hi);
+    }
+    .vs-bolt {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 7vw, 48px);
+      color: var(--terra-err);
+      text-shadow: 3px 3px 0 var(--gold-star), -2px -2px 0 var(--ink-brown);
+      animation: ultPulse 0.45s steps(2) infinite;
+    }
+    @keyframes slideInL {
+      from { opacity: 0; transform: translateX(-60px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInR {
+      from { opacity: 0; transform: translateX(60px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    /* ============================================================
        FULLSCREEN / MOBILE LANDSCAPE ARCADE OVERLAY MODE
        ============================================================ */
     .fs-exit-btn {
@@ -441,6 +555,7 @@
           </div>
           <div class="row">
             <a href="./index.html" class="px-btn px-btn-sm">← HUB</a>
+            <button class="px-btn px-btn-sm px-btn-gold" id="btnTopFullscreen">⛶ FULLSCREEN</button>
             <button class="px-btn px-btn-sm" id="btnMusic">MÚSICA: ON</button>
             <button class="px-btn px-btn-sm" id="btnSound">SFX: ON</button>
           </div>
@@ -505,7 +620,10 @@
                 <h2 class="sec-title" style="margin:0;">FICHA DEL LUCHADOR</h2>
                 <div class="kit-box" id="kitInspector"></div>
               </div>
-              <button class="px-btn px-btn-danger" id="btnStartFight" style="width:100%;font-size:15px;padding:13px;">¡A PELEAR! ▶</button>
+              <div class="col" style="gap:8px;">
+                <button class="px-btn px-btn-danger" id="btnStartFightFs" style="width:100%;font-size:13px;padding:12px;">⛶ PELEAR EN PANTALLA COMPLETA ▶</button>
+                <button class="px-btn px-btn-primary" id="btnStartFight" style="width:100%;font-size:12px;padding:10px;">¡A PELEAR! (NORMAL) ▶</button>
+              </div>
             </div>
           </div>
         </section>
@@ -570,6 +688,37 @@
     </div>
   </div>
 
+  <!-- BOOT LOADER OVERLAY -->
+  <div class="boot-loader" id="bootLoader">
+    <div class="loader-logo">BAYER FIGHTER</div>
+    <div class="loader-sub" id="bootLoaderText">CARGANDO LUCHADORES (0/10)...</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar-fill" id="bootBarFill"></div>
+    </div>
+  </div>
+
+  <!-- PRE-FIGHT VS LOADING ANIMATION -->
+  <div class="vs-loader hidden" id="vsLoader">
+    <div class="loader-sub" id="vsStageLbl">ESTADIO NOCTURNO</div>
+    <div class="vs-stage">
+      <div class="vs-side left">
+        <img class="vs-sprite" id="vsSprite1" alt="P1" />
+        <div class="vs-name" id="vsName1">OCTA</div>
+        <div class="vs-role" id="vsRole1">MÍSTICO PLAYERO</div>
+      </div>
+      <div class="vs-bolt">VS</div>
+      <div class="vs-side right">
+        <img class="vs-sprite" id="vsSprite2" alt="P2" />
+        <div class="vs-name" id="vsName2">EL OCTI</div>
+        <div class="vs-role" id="vsRole2">CERVECERO DE QUILMES</div>
+      </div>
+    </div>
+    <div class="loader-bar-wrap">
+      <div class="vs-bar-fill" id="vsBarFill"></div>
+    </div>
+    <div class="loader-sub">PREPARANDO ARENA...</div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
@@ -596,6 +745,20 @@
       return c;
     }
 
+    let loadedSpritesCount = 0;
+    const totalSpritesToLoad = ROSTER.length || 1;
+    function updateBootLoader() {
+      const pct = Math.min(100, Math.round((loadedSpritesCount / totalSpritesToLoad) * 100));
+      const fill = document.getElementById('bootBarFill');
+      const txt = document.getElementById('bootLoaderText');
+      if (fill) fill.style.width = pct + '%';
+      if (txt) txt.textContent = `CARGANDO LUCHADORES (${loadedSpritesCount}/${totalSpritesToLoad})...`;
+      if (loadedSpritesCount >= totalSpritesToLoad) {
+        setTimeout(() => document.getElementById('bootLoader')?.classList.add('hidden'), 280);
+      }
+    }
+    setTimeout(() => document.getElementById('bootLoader')?.classList.add('hidden'), 2000);
+
     ROSTER.forEach(r => {
       const im = new Image();
       im.src = r.img;
@@ -605,6 +768,12 @@
       full.onload = () => {
         FULL_SPRITES[r.id] = full;
         try { WHITE_SILHOUETTES[r.id] = bakeWhiteSilhouette(full); } catch (_) {}
+        loadedSpritesCount++;
+        updateBootLoader();
+      };
+      full.onerror = () => {
+        loadedSpritesCount++;
+        updateBootLoader();
       };
       full.src = './sprites/' + r.id + '.png';
     });
@@ -833,14 +1002,29 @@
       `;
 
       const btnStart = document.getElementById('btnStartFight');
+      const btnStartFs = document.getElementById('btnStartFightFs');
       if (app.mode === 'online') {
-        if (!app.roomCode) { btnStart.disabled = true; btnStart.textContent = 'CREÁ O UNITE A UNA SALA 1v1'; }
-        else if (!app.peerConnected) { btnStart.disabled = true; btnStart.textContent = 'ESPERANDO AL RIVAL...'; }
-        else if (app.role !== 'p1') { btnStart.disabled = true; btnStart.textContent = 'ESPERANDO QUE P1 INICIE...'; }
-        else { btnStart.disabled = false; btnStart.textContent = '¡A PELEAR 1v1 ONLINE! ▶'; }
+        if (!app.roomCode) {
+          btnStart.disabled = btnStartFs.disabled = true;
+          btnStartFs.textContent = 'CREÁ O UNITE A UNA SALA 1v1';
+          btnStart.textContent = '¡A PELEAR! (NORMAL)';
+        } else if (!app.peerConnected) {
+          btnStart.disabled = btnStartFs.disabled = true;
+          btnStartFs.textContent = 'ESPERANDO AL RIVAL...';
+          btnStart.textContent = 'ESPERANDO AL RIVAL...';
+        } else if (app.role !== 'p1') {
+          btnStart.disabled = btnStartFs.disabled = true;
+          btnStartFs.textContent = 'ESPERANDO QUE P1 INICIE...';
+          btnStart.textContent = 'ESPERANDO QUE P1 INICIE...';
+        } else {
+          btnStart.disabled = btnStartFs.disabled = false;
+          btnStartFs.textContent = '⛶ PELEAR 1v1 EN PANTALLA COMPLETA ▶';
+          btnStart.textContent = '¡A PELEAR 1v1! (NORMAL) ▶';
+        }
       } else {
-        btnStart.disabled = false;
-        btnStart.textContent = '¡A PELEAR VS CPU! ▶';
+        btnStart.disabled = btnStartFs.disabled = false;
+        btnStartFs.textContent = '⛶ PELEAR EN PANTALLA COMPLETA ▶';
+        btnStart.textContent = '¡A PELEAR VS CPU! (NORMAL) ▶';
       }
     }
 
@@ -906,7 +1090,7 @@
       ch.on('broadcast', { event: 'start_match' }, ({ payload }) => {
         if (!payload) return;
         app.p1Id = payload.p1Id; app.p2Id = payload.p2Id; app.stage = payload.stage;
-        startMatch();
+        launchMatchWithVsLoader({ fullscreen: !!document.fullscreenElement });
       });
 
       ch.on('broadcast', { event: 'state' }, ({ payload }) => {
@@ -2507,16 +2691,61 @@
     };
     document.getElementById('btnLeaveFight').onclick = () => { SFX.click(); leaveOnlineChannel(); };
 
+    const STAGE_LABELS = { sprout: 'PRADERA SPROUT', asado: 'PATIO DE ASADO', estadio: 'ESTADIO NOCTURNO · MAR DEL PLATA' };
+
+    function launchMatchWithVsLoader({ fullscreen = false } = {}) {
+      if (fullscreen) enterFullscreenLandscape();
+      const c1 = getChar(app.p1Id), c2 = getChar(app.p2Id);
+      const vs = document.getElementById('vsLoader');
+      const bar = document.getElementById('vsBarFill');
+      document.getElementById('vsStageLbl').textContent = STAGE_LABELS[app.stage] || 'ARENA BAYERGAME';
+      document.getElementById('vsSprite1').src = FULL_SPRITES[c1.id]?.src || c1.img;
+      document.getElementById('vsSprite2').src = FULL_SPRITES[c2.id]?.src || c2.img;
+      document.getElementById('vsName1').textContent = c1.label.toUpperCase();
+      document.getElementById('vsRole1').textContent = c1.fighter.title.toUpperCase();
+      document.getElementById('vsName2').textContent = c2.label.toUpperCase();
+      document.getElementById('vsRole2').textContent = c2.fighter.title.toUpperCase();
+
+      bar.classList.remove('run');
+      vs.classList.remove('hidden');
+      SFX.ultCharge();
+      requestAnimationFrame(() => requestAnimationFrame(() => bar.classList.add('run')));
+
+      clearTimeout(launchMatchWithVsLoader._t);
+      launchMatchWithVsLoader._t = setTimeout(() => {
+        vs.classList.add('hidden');
+        startMatch();
+      }, 1400);
+    }
+
     document.getElementById('btnStartFight').onclick = () => {
       SFX.click();
       if (app.mode === 'online') sendOnline('start_match', { p1Id: app.p1Id, p2Id: app.p2Id, stage: app.stage });
-      startMatch();
+      launchMatchWithVsLoader({ fullscreen: !!document.fullscreenElement });
+    };
+    document.getElementById('btnStartFightFs').onclick = () => {
+      SFX.click();
+      if (app.mode === 'online') sendOnline('start_match', { p1Id: app.p1Id, p2Id: app.p2Id, stage: app.stage });
+      launchMatchWithVsLoader({ fullscreen: true });
     };
     document.getElementById('btnRematch').onclick = () => {
       SFX.click();
       if (app.mode === 'online') sendOnline('start_match', { p1Id: app.p1Id, p2Id: app.p2Id, stage: app.stage });
-      startMatch();
+      launchMatchWithVsLoader({ fullscreen: document.getElementById('screenArena').classList.contains('fs-mode') });
     };
+
+    async function toggleTopFullscreen() {
+      SFX.click();
+      if (document.fullscreenElement) {
+        await exitFullscreenLandscape();
+      } else {
+        try {
+          if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+          if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape').catch(() => {});
+        } catch (_) {}
+      }
+    }
+    document.getElementById('btnTopFullscreen').onclick = toggleTopFullscreen;
 
     async function enterFullscreenLandscape() {
       SFX.click();

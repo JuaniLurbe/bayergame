@@ -191,27 +191,49 @@
     .mk-lock-badge.show { opacity: 1; transform: scale(1); }
 
     .mk-canvas-wrap {
-      position: relative; width: 100%; max-width: 240px; height: 184px;
+      position: relative; width: 100%; max-width: 230px; height: 156px;
       display: flex; align-items: center; justify-content: center;
     }
     .mk-canvas-wrap canvas {
-      width: 220px; height: 184px; display: block;
+      width: 204px; height: 156px; display: block;
     }
-    .mk-quote {
-      position: absolute; top: 2px; left: 50%; transform: translateX(-50%) scale(0.85);
-      background: #FFF9E6; color: #182140;
-      border: 3px solid var(--gold-star);
-      box-shadow: 0 4px 0 rgba(0,0,0,0.55);
-      padding: 6px 9px; border-radius: 6px;
-      font-family: var(--font-body); font-size: 12px; font-weight: 700; line-height: 1.2;
-      text-align: center; width: max-content; max-width: 220px;
-      opacity: 0; pointer-events: none; z-index: 6;
-      transition: opacity 0.18s ease, transform 0.18s ease;
+    .mk-mini-kit {
+      display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 2px;
+      font-size: 10px; font-weight: 700; color: #E8F0FF;
     }
-    .mk-quote.show { opacity: 1; transform: translateX(-50%) scale(1); }
+    .mk-mini-kit span {
+      background: rgba(13,19,38,0.72); border: 1px solid rgba(252,224,139,0.45);
+      padding: 2px 6px; border-radius: 3px; white-space: nowrap;
+    }
+
+    /* Cinematic Arcade Subtitle Banner (Zero Sprite Overlap!) */
+    .mk-subtitle-bar {
+      grid-column: 1 / -1;
+      position: relative; z-index: 5;
+      min-height: 36px;
+      display: flex; align-items: center; justify-content: center;
+      padding: 6px 14px;
+      background: linear-gradient(90deg, transparent 0%, rgba(8,12,26,0.92) 15%, rgba(8,12,26,0.92) 85%, transparent 100%);
+      border-top: 2px solid rgba(252,224,139,0.55);
+      border-bottom: 2px solid rgba(252,224,139,0.55);
+      opacity: 0; transform: translateY(6px) scale(0.96);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      pointer-events: none;
+    }
+    .mk-subtitle-bar.show { opacity: 1; transform: translateY(0) scale(1); }
+    .mk-sub-speaker {
+      font-family: var(--font-display); font-size: 11px; color: var(--gold-star);
+      margin-right: 10px; letter-spacing: 0.06em; text-shadow: 2px 2px 0 #000;
+    }
+    .mk-sub-text {
+      font-family: var(--font-body); font-size: clamp(14px, 2.2vw, 18px);
+      font-weight: 700; font-style: italic; color: #FFFFFF;
+      text-shadow: 2px 2px 0 #000, 0 0 12px rgba(252,224,139,0.45);
+      letter-spacing: 0.01em;
+    }
 
     .mk-name {
-      font-family: var(--font-display); font-size: clamp(13px, 2.2vw, 17px);
+      font-family: var(--font-display); font-size: clamp(13px, 2vw, 16px);
       color: var(--gold-hi); text-shadow: 2px 2px 0 #0D1326; text-align: center;
     }
     .mk-role {
@@ -220,61 +242,75 @@
 
     .mk-center {
       position: relative; z-index: 2;
-      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
       padding: 0 4px;
     }
     .mk-vs {
-      font-family: var(--font-display); font-size: clamp(24px, 4vw, 38px);
+      font-family: var(--font-display); font-size: clamp(22px, 3.6vw, 34px);
       color: var(--gold-star); text-shadow: 3px 3px 0 #FF3B30, -2px -2px 0 #0D1326;
       line-height: 1;
     }
     .mk-hint {
       font-family: var(--font-display); font-size: 8px; color: #B9CBE8;
-      text-align: center; max-width: 140px; line-height: 1.4;
+      text-align: center; max-width: 150px; line-height: 1.35;
     }
 
-    .select-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; }
+    /* Zero-Scroll Single-Row / Compact 10-Fighter Roster Strip */
+    .roster-dock {
+      background: #141D3B; border: 3px solid var(--ink-brown);
+      padding: 8px; display: flex; flex-direction: column; gap: 8px;
+      touch-action: none;
+    }
+    .fighter-grid {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px;
+      touch-action: none;
+    }
+    @media (max-width: 860px) { .fighter-grid { grid-template-columns: repeat(5, 1fr); gap: 5px; } }
     @media (max-width: 760px) {
-      .select-layout { grid-template-columns: 1fr; }
-      .mk-stage { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
-      .mk-center { grid-column: 1 / -1; order: 3; flex-direction: row; justify-content: center; flex-wrap: wrap; }
-      .mk-canvas-wrap { height: 142px; }
-      .mk-canvas-wrap canvas { width: 170px; height: 142px; }
+      .mk-stage { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 8px 6px; }
+      .mk-center { grid-column: 1 / -1; order: 2; flex-direction: row; justify-content: center; flex-wrap: wrap; }
+      .mk-subtitle-bar { order: 3; min-height: 30px; padding: 4px 8px; }
+      .mk-canvas-wrap { height: 122px; }
+      .mk-canvas-wrap canvas { width: 150px; height: 122px; }
     }
 
-    .fighter-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    @media (max-width: 520px) { .fighter-grid { grid-template-columns: repeat(5, 1fr); gap: 5px; } }
+    .select-bottom-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: var(--panel-fill); border: 3px solid var(--ink-brown);
+      padding: 8px 10px;
+    }
+    .select-bottom-bar .stage-grid { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+    .select-bottom-bar .stage-btn { flex: 1; min-width: 105px; padding: 7px 6px; font-size: 9px; }
+    .select-launch-wrap { display: flex; gap: 8px; align-items: center; }
 
     .f-card {
       background: #1B2442; border: 3px solid #3C4D7D;
       box-shadow: inset 0 -3px 0 #0D1326;
-      padding: 6px 4px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 4px 3px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
       position: relative; font-family: var(--font-body); color: #F7F9F0;
       transition: transform 0.08s ease, border-color 0.08s ease;
     }
     .f-card:hover { background: #26345E; transform: translateY(-2px); }
     .f-card.cursor-p1 {
       border-color: var(--gold-hi);
-      box-shadow: 0 0 0 2px var(--sage-on), 0 0 14px rgba(149, 180, 84, 0.75);
+      box-shadow: 0 0 0 2px var(--sage-on), 0 0 14px rgba(149, 180, 84, 0.85);
       background: #243840;
-      animation: mkCursorPulse 0.65s steps(2) infinite;
+      transform: translateY(-3px) scale(1.04);
+      z-index: 4;
     }
     .f-card.cursor-p2 {
       border-color: #FF6B52;
-      box-shadow: 0 0 0 2px var(--terra-err), 0 0 14px rgba(255, 107, 82, 0.75);
+      box-shadow: 0 0 0 2px var(--terra-err), 0 0 14px rgba(255, 107, 82, 0.85);
       background: #3D2430;
-      animation: mkCursorPulse 0.65s steps(2) infinite;
+      transform: translateY(-3px) scale(1.04);
+      z-index: 4;
     }
     .f-card.p1.locked { background: #2D4D2B; border-color: #C5E86C; }
     .f-card.p2.locked { background: #522424; border-color: #FF6B52; }
-    @keyframes mkCursorPulse {
-      0%, 100% { filter: brightness(1); }
-      50% { filter: brightness(1.18); }
-    }
-    .f-card img { width: 54px; height: 54px; image-rendering: pixelated; border: 2px solid #0D1326; background: #10172F; }
-    @media (max-width: 520px) { .f-card img { width: 42px; height: 42px; } }
-    .f-card span { font-size: 11px; font-weight: 700; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .f-card img { width: 48px; height: 48px; image-rendering: pixelated; border: 2px solid #0D1326; background: #10172F; pointer-events: none; }
+    @media (max-width: 520px) { .f-card img { width: 38px; height: 38px; } }
+    .f-card span { font-size: 10px; font-weight: 700; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
     .p-badge {
       position: absolute; top: 2px; left: 2px; font-family: var(--font-display); font-size: 8px;
       padding: 1px 4px; border: 2px solid #0D1326; color: var(--white); z-index: 3;
@@ -879,7 +915,7 @@
             </div>
           </div>
 
-          <!-- ARCADE CHARACTER SELECT STAGE (MK / SF ANIMATED PREVIEW) -->
+          <!-- ARCADE CHARACTER SELECT STAGE (ALL-IN-ONE ZERO-SCROLL) -->
           <div class="mk-stage" id="mkStage">
             <div class="mk-slot" id="mkSlotP1">
               <div class="mk-slot-head">
@@ -887,17 +923,21 @@
                 <span class="mk-lock-badge" id="mkLockP1">LISTO ✓</span>
               </div>
               <div class="mk-canvas-wrap">
-                <div class="mk-quote" id="mkQuoteP1"></div>
-                <canvas id="previewP1" width="240" height="200"></canvas>
+                <canvas id="previewP1" width="240" height="184"></canvas>
               </div>
               <div class="mk-name" id="mkNameP1">BAYER</div>
               <div class="mk-role" id="mkRoleP1">RAYO LÁSER</div>
+              <div class="mk-mini-kit" id="mkKitP1"></div>
             </div>
 
             <div class="mk-center">
               <div class="mk-vs">VS</div>
-              <button type="button" class="px-btn px-btn-gold px-btn-sm" id="btnConfirmPick">✓ ELEGIR (ENTER)</button>
-              <div class="mk-hint" id="mkHint">FLECHAS / WASD MOVER · ENTER CONFIRMAR</div>
+              <button type="button" class="px-btn px-btn-gold px-btn-sm" id="btnConfirmPick">✓ CONFIRMAR P1</button>
+              <div class="row" id="cpuPickTargetWrap" style="justify-content:center;gap:4px;">
+                <button class="px-btn px-btn-sm px-btn-primary" id="btnPickP1" style="font-size:9px;padding:4px 7px;min-height:26px;">P1</button>
+                <button class="px-btn px-btn-sm" id="btnPickP2" style="font-size:9px;padding:4px 7px;min-height:26px;">RIVAL</button>
+              </div>
+              <div class="mk-hint" id="mkHint">PASÁ EL MOUSE / FLECHAS / DESLIZÁ · ENTER CONFIRMA</div>
             </div>
 
             <div class="mk-slot" id="mkSlotP2">
@@ -906,44 +946,35 @@
                 <span class="mk-lock-badge" id="mkLockP2">LISTO ✓</span>
               </div>
               <div class="mk-canvas-wrap">
-                <div class="mk-quote" id="mkQuoteP2"></div>
-                <canvas id="previewP2" width="240" height="200"></canvas>
+                <canvas id="previewP2" width="240" height="184"></canvas>
               </div>
               <div class="mk-name" id="mkNameP2">EL OCTI</div>
               <div class="mk-role" id="mkRoleP2">MODO BERSERKER</div>
+              <div class="mk-mini-kit" id="mkKitP2"></div>
+            </div>
+
+            <!-- CINEMATIC SUBTITLE BAR -->
+            <div class="mk-subtitle-bar" id="mkSubtitleBar">
+              <span class="mk-sub-speaker" id="mkSubSpeaker">BAYER</span>
+              <span class="mk-sub-text" id="mkSubText"></span>
             </div>
           </div>
 
-          <div class="select-layout">
-            <div class="px-panel col">
-              <div class="row" style="justify-content:space-between;">
-                <h2 class="sec-title" style="margin:0;">SELECCIÓN ARCADE (10)</h2>
-                <div class="row" id="cpuPickTargetWrap">
-                  <button class="px-btn px-btn-sm px-btn-primary" id="btnPickP1">CURSOR: VOS (P1)</button>
-                  <button class="px-btn px-btn-sm" id="btnPickP2">CURSOR: RIVAL (CPU)</button>
-                </div>
-              </div>
-              <div class="fighter-grid" id="fighterGrid"></div>
+          <!-- ALL 10 FIGHTERS VISIBLE AT ONCE (HOVER / KEYBOARD / TOUCH-SCRUB) -->
+          <div class="roster-dock">
+            <div class="fighter-grid" id="fighterGrid"></div>
+          </div>
 
-              <div>
-                <div class="muted" style="font-weight:700;margin-bottom:6px;">Escenario de combate</div>
-                <div class="stage-grid" id="stageGrid">
-                  <button class="stage-btn" data-stage="sprout">PRADERA SPROUT</button>
-                  <button class="stage-btn" data-stage="asado">PATIO DE ASADO</button>
-                  <button class="stage-btn selected" data-stage="estadio">ESTADIO NOCTURNO</button>
-                </div>
-              </div>
+          <!-- STAGE + LAUNCH BAR (SINGLE COMPACT ROW) -->
+          <div class="select-bottom-bar">
+            <div class="stage-grid" id="stageGrid">
+              <button class="stage-btn" data-stage="sprout">🌿 PRADERA</button>
+              <button class="stage-btn" data-stage="asado">🔥 ASADO</button>
+              <button class="stage-btn selected" data-stage="estadio">🏟️ ESTADIO</button>
             </div>
-
-            <div class="px-panel col" style="justify-content:space-between;">
-              <div class="col">
-                <h2 class="sec-title" style="margin:0;">FICHA DEL LUCHADOR</h2>
-                <div class="kit-box" id="kitInspector"></div>
-              </div>
-              <div class="col" style="gap:8px;">
-                <button class="px-btn px-btn-danger" id="btnStartFightFs" style="width:100%;font-size:13px;padding:12px;">⛶ PELEAR EN PANTALLA COMPLETA ▶</button>
-                <button class="px-btn px-btn-primary" id="btnStartFight" style="width:100%;font-size:12px;padding:10px;">¡A PELEAR! (NORMAL) ▶</button>
-              </div>
+            <div class="select-launch-wrap">
+              <button class="px-btn px-btn-danger" id="btnStartFightFs" style="font-size:12px;padding:10px 16px;">⚔️ ¡PELEAR FULLSCREEN! ▶</button>
+              <button class="px-btn px-btn-primary px-btn-sm" id="btnStartFight">VENTANA ▶</button>
             </div>
           </div>
         </section>
@@ -1085,16 +1116,16 @@
     };
 
     const SELECT_QUOTES = {
-      bayer:          { text: '¡Te voy a cocinar con mis ojos láser!', pitch: 0.92 },
-      bels:           { text: '¡Acomodate que hoy te hago un corte definitivo!', pitch: 1.22 },
-      el_loco_juanma: { text: '¡Objeción! ¡Preparate para el fallo de mi martillo!', pitch: 0.88 },
-      el_octi:        { text: '¡Traé una Quilmes bien fría que arranca el bardo!', pitch: 0.85 },
-      francesco:      { text: '¡Que la fuerza del cielo te agarre confesado!', pitch: 0.96 },
-      jlurbe:         { text: '¡Quedate quieto que salís movido en la foto!', pitch: 1.02 },
-      octa:           { text: '¡Agarrate porque se viene el tsunami!', pitch: 0.94 },
-      pipi:           { text: '¡No me subestimes por petisa, te demando!', pitch: 1.26 },
-      sofi_szpy:      { text: '¡Bancá que pongo el vivo... dale, ahora sí!', pitch: 1.24 },
-      tj_dipi:        { text: '¡A vos te mando derecho al reciclaje, dattebayo!', pitch: 1.05 }
+      bayer:          { text: '¡Ojos láser... fuego!', pitch: 0.92 },
+      bels:           { text: '¡Tijera lista! ¡A cortar!', pitch: 1.22 },
+      el_loco_juanma: { text: '¡Objeción! ¡Martillazo!', pitch: 0.88 },
+      el_octi:        { text: '¡Quilmes y bardo, papá!', pitch: 0.85 },
+      francesco:      { text: '¡Que baje el rayo!', pitch: 0.96 },
+      jlurbe:         { text: '¡Flash! ¡Saliste mal!', pitch: 1.02 },
+      octa:           { text: '¡Tsunami total!', pitch: 0.94 },
+      pipi:           { text: '¡Chiquita pero letal!', pitch: 1.26 },
+      sofi_szpy:      { text: '¡Estamos en vivo! ¡Chau!', pitch: 1.24 },
+      tj_dipi:        { text: '¡Reciclaje no jutsu!', pitch: 1.05 }
     };
 
     let voiceEnabled = localStorage.getItem('sm_voice') !== 'off';
@@ -1487,13 +1518,21 @@
 
     function showSelectQuote(slot, fid) {
       const q = SELECT_QUOTES[fid];
-      if (!q) return;
-      const el = document.getElementById(slot === 1 ? 'mkQuoteP1' : 'mkQuoteP2');
-      el.textContent = `"${q.text}"`;
-      el.classList.add('show');
-      const key = slot === 1 ? 'q1Timer' : 'q2Timer';
-      clearTimeout(selectAnim[key]);
-      selectAnim[key] = setTimeout(() => el.classList.remove('show'), 3200);
+      const ch = getChar(fid);
+      if (!q || !ch) return;
+      const bar = document.getElementById('mkSubtitleBar');
+      const spk = document.getElementById('mkSubSpeaker');
+      const txt = document.getElementById('mkSubText');
+      if (!bar || !spk || !txt) return;
+      const aura = (ch.fighter && ch.fighter.aura) || '#FCE08B';
+      spk.textContent = `${slot === 1 ? 'P1' : 'RIVAL'} · ${ch.label.toUpperCase()}:`;
+      spk.style.color = aura;
+      bar.style.borderColor = aura;
+      txt.textContent = `"${q.text}"`;
+      bar.classList.remove('show');
+      requestAnimationFrame(() => bar.classList.add('show'));
+      clearTimeout(selectAnim.q1Timer);
+      selectAnim.q1Timer = setTimeout(() => bar.classList.remove('show'), 2600);
     }
 
     function setActiveSlotFighter(fid, playSound = true) {
@@ -1551,23 +1590,25 @@
       document.getElementById('btnCopyFightLink')?.classList.toggle('hidden', !inOnlineRoom);
       document.getElementById('btnLeaveFight')?.classList.toggle('hidden', !inOnlineRoom);
 
-      // Update MK/SF Stage Headers & Lock Badges
+      // Update MK/SF Stage Headers, Mini-Kit Pills & Lock Badges
       const c1 = getChar(app.p1Id), c2 = getChar(app.p2Id);
       document.getElementById('mkNameP1').textContent = c1.label.toUpperCase();
       document.getElementById('mkRoleP1').textContent = c1.fighter.title.toUpperCase();
       document.getElementById('mkLockP1').classList.toggle('show', app.p1Locked);
+      document.getElementById('mkKitP1').innerHTML = `<span>⚡ ${c1.fighter.spName}</span><span>🔥 ${c1.fighter.ultName}</span>`;
 
       document.getElementById('mkTagP2').textContent = app.mode === 'cpu' ? 'CPU · RIVAL' : 'P2 · RIVAL';
       document.getElementById('mkNameP2').textContent = c2.label.toUpperCase();
       document.getElementById('mkRoleP2').textContent = c2.fighter.title.toUpperCase();
       document.getElementById('mkLockP2').classList.toggle('show', app.p2Locked);
+      document.getElementById('mkKitP2').innerHTML = `<span>⚡ ${c2.fighter.spName}</span><span>🔥 ${c2.fighter.ultName}</span>`;
 
       const activeSlot = app.mode === 'cpu' ? app.pickingSlot : (app.role === 'p1' ? 1 : 2);
       const confirmBtn = document.getElementById('btnConfirmPick');
       if (app.mode === 'cpu' && app.p1Locked && app.p2Locked) {
         confirmBtn.textContent = '⚔️ ¡LISTOS! ENTER PELEA';
       } else {
-        confirmBtn.textContent = activeSlot === 1 ? '✓ CONFIRMAR P1 (ENTER)' : '✓ CONFIRMAR RIVAL (ENTER)';
+        confirmBtn.textContent = activeSlot === 1 ? '✓ CONFIRMAR P1' : '✓ CONFIRMAR RIVAL';
       }
 
       const grid = document.getElementById('fighterGrid');
@@ -1595,56 +1636,49 @@
         };
         btn.onclick = () => {
           const curId = activeSlot === 1 ? app.p1Id : app.p2Id;
-          if (curId === fid) {
-            confirmCurrentPick();
-          } else {
-            setActiveSlotFighter(fid, true);
-            confirmCurrentPick();
-          }
+          if (curId !== fid) setActiveSlotFighter(fid, false);
+          confirmCurrentPick();
         };
       });
 
-      const inspectId = (activeSlot === 1 ? app.p1Id : app.p2Id);
-      const ch = getChar(inspectId);
-      const fk = ch.fighter;
-      document.getElementById('kitInspector').innerHTML = `
-        <div class="kit-row">
-          <img class="kit-head" src="${ch.img}" alt="${ch.label}" />
-          <div>
-            <div style="font-family:var(--font-display);font-size:15px;">${ch.label.toUpperCase()}</div>
-            <div style="font-size:13px;font-weight:700;color:var(--ink-soft);">${fk.title}</div>
-            <div style="font-family:var(--font-display);font-size:9px;margin-top:4px;">HP ${fk.hp} · VEL ${fk.speed.toFixed(1)} · SALTO ${fk.jump.toFixed(1)}</div>
-          </div>
-        </div>
-        <div class="move-pill"><strong>PASIVA</strong>${fk.passive}</div>
-        <div class="move-pill" style="background:#E6F2B0;"><strong>PODER ESPECIAL (U) · ${fk.spName}</strong>${fk.spDesc}</div>
-        <div class="move-pill" style="background:#FCE797;"><strong>ULTIMATE (I) · ${fk.ultName}</strong>${fk.ultDesc}</div>
-      `;
+      // Touch-scrubbing across all 10 fighters without clicking!
+      if (!grid._scrubBound) {
+        grid._scrubBound = true;
+        grid.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'touch' && e.buttons !== 1) return;
+          const target = document.elementFromPoint(e.clientX, e.clientY)?.closest?.('.f-card');
+          if (!target) return;
+          const fid = target.dataset.fid;
+          const slot = app.mode === 'cpu' ? app.pickingSlot : (app.role === 'p1' ? 1 : 2);
+          const curId = slot === 1 ? app.p1Id : app.p2Id;
+          if (fid && curId !== fid) setActiveSlotFighter(fid, true);
+        });
+      }
 
       const btnStart = document.getElementById('btnStartFight');
       const btnStartFs = document.getElementById('btnStartFightFs');
       if (app.mode === 'online') {
         if (!app.roomCode) {
           btnStart.disabled = btnStartFs.disabled = true;
-          btnStartFs.textContent = 'CREÁ O UNITE A UNA SALA 1v1';
-          btnStart.textContent = '¡A PELEAR! (NORMAL)';
+          btnStartFs.textContent = 'CREÁ O UNITE A UNA SALA';
+          btnStart.textContent = 'VENTANA ▶';
         } else if (!app.peerConnected) {
           btnStart.disabled = btnStartFs.disabled = true;
           btnStartFs.textContent = 'ESPERANDO AL RIVAL...';
-          btnStart.textContent = 'ESPERANDO AL RIVAL...';
+          btnStart.textContent = 'ESPERANDO...';
         } else if (app.role !== 'p1') {
           btnStart.disabled = btnStartFs.disabled = true;
           btnStartFs.textContent = 'ESPERANDO QUE P1 INICIE...';
-          btnStart.textContent = 'ESPERANDO QUE P1 INICIE...';
+          btnStart.textContent = 'ESPERANDO P1...';
         } else {
           btnStart.disabled = btnStartFs.disabled = false;
-          btnStartFs.textContent = '⛶ PELEAR 1v1 EN PANTALLA COMPLETA ▶';
-          btnStart.textContent = '¡A PELEAR 1v1! (NORMAL) ▶';
+          btnStartFs.textContent = '⚔️ ¡PELEAR 1v1 FULLSCREEN! ▶';
+          btnStart.textContent = 'VENTANA ▶';
         }
       } else {
         btnStart.disabled = btnStartFs.disabled = false;
-        btnStartFs.textContent = '⛶ PELEAR EN PANTALLA COMPLETA ▶';
-        btnStart.textContent = '¡A PELEAR VS CPU! (NORMAL) ▶';
+        btnStartFs.textContent = '⚔️ ¡PELEAR FULLSCREEN! ▶';
+        btnStart.textContent = 'VENTANA ▶';
       }
       startSelectLoop();
     }

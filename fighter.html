@@ -735,6 +735,14 @@
     const SHEET_SPRITES = {};
     const WHITE_SHEET_SILHOUETTES = {};
     const SHEET_CELL_W = 160, SHEET_CELL_H = 152;
+    const FX_CELL = 96;
+    const FX_MAP = {
+      scissors: 0, gavel: 1, beer: 2, orb: 3,
+      lightning: 4, photo: 5, flash: 5, wave: 6, ankle: 6,
+      tsunami: 7, pillar: 8, heart: 9, notif: 9, rasengan: 10, bin: 11
+    };
+    const FX_SHEET = new Image();
+    FX_SHEET.src = './sprites/fx_sheet.png';
 
     function bakeWhiteSilhouette(img) {
       const c = document.createElement('canvas');
@@ -2401,37 +2409,69 @@
         ctx.restore();
       });
 
-      // Beams
+      // Upgraded Beams (Bayer Plasma Eye Laser & Juanma Flowing Hair Whip!)
       game.beams.forEach(b => {
         const bx = b.dir === 1 ? b.x : b.x - b.w;
-        ctx.fillStyle = b.color; ctx.fillRect(bx, b.y - b.h / 2, b.w, b.h);
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(bx, b.y - b.h / 5, b.w, b.h * 0.4);
+        const pulse = 1 + Math.sin(game.worldT * 0.7) * 0.22;
+        ctx.save();
+        if (b.isHair) {
+          // Juanma's undulating golden-brown miraculous hair whip!
+          ctx.lineCap = 'round';
+          const drawWave = (width, color, amp, phase) => {
+            ctx.strokeStyle = color; ctx.lineWidth = width;
+            ctx.beginPath();
+            for (let s = 0; s <= 18; s++) {
+              const px = b.x + b.dir * (b.w * (s / 18));
+              const py = b.y + Math.sin(s * 0.65 - game.worldT * 0.45 + phase) * amp;
+              if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          };
+          drawWave(24, '#6B4C35', 10, 0);
+          drawWave(17, '#D99B52', 10, 0);
+          drawWave(8, '#FCE08B', 8, 0.4);
+          drawWave(3, '#FFFFFF', 6, 0.9);
+        } else {
+          // Bayer's multi-layered crackling Eye Laser!
+          const hh = b.h * pulse;
+          ctx.fillStyle = 'rgba(255,59,48,0.35)'; ctx.fillRect(bx, b.y - hh * 0.95, b.w, hh * 1.9);
+          ctx.fillStyle = '#FF3B30'; ctx.fillRect(bx, b.y - hh * 0.55, b.w, hh * 1.1);
+          ctx.fillStyle = '#FF9F43'; ctx.fillRect(bx, b.y - hh * 0.32, b.w, hh * 0.64);
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(bx, b.y - hh * 0.16, b.w, hh * 0.32);
+          // Origin starburst at Bayer's eyes
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(b.x, b.y, 16 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FCE08B'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(b.x, b.y, 22 * pulse, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
       });
 
-      // Projectiles
+      // Projectiles (12 bespoke Capcom pixel-art sprites from fx_sheet.png!)
+      const fxReady = FX_SHEET.complete && FX_SHEET.naturalWidth >= FX_CELL * 12;
       game.projectiles.forEach(pr => {
         ctx.save();
         ctx.translate(Math.round(pr.x), Math.round(pr.y));
-        ctx.fillStyle = pr.color;
-        if (pr.kind === 'scissors') {
-          ctx.rotate(pr.life * 0.35);
-          ctx.fillRect(-10, -2, 20, 4); ctx.fillRect(-2, -10, 4, 20);
-        } else if (pr.kind === 'beer') {
-          ctx.fillStyle = '#C48F28'; ctx.fillRect(-6, -10, 12, 18);
-          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-6, -13, 12, 5);
-        } else if (pr.kind === 'heart') {
-          ctx.fillStyle = '#F2799B'; ctx.fillRect(-7, -5, 14, 10); ctx.fillRect(-5, 5, 10, 4);
-        } else if (pr.kind === 'bin') {
-          ctx.fillStyle = '#4FA86E'; ctx.fillRect(-12, -14, 24, 26);
-          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-6, -4, 12, 8);
-        } else if (pr.kind === 'lightning') {
-          ctx.fillStyle = '#FCE08B'; ctx.fillRect(-8, -32, 16, 64);
-          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-3, -32, 6, 64);
+        const fxIdx = FX_MAP[pr.kind];
+        if (fxReady && fxIdx !== undefined) {
+          const dirX = pr.vx < -0.1 ? -1 : 1;
+          ctx.scale(dirX, 1);
+          if (pr.kind === 'scissors' || pr.kind === 'rasengan') {
+            ctx.rotate(pr.life * 0.38);
+          } else if (pr.kind === 'beer') {
+            ctx.rotate(Math.atan2(pr.vy, Math.abs(pr.vx) || 1) * 0.55);
+          } else if (pr.kind === 'gavel') {
+            ctx.rotate(Math.sin(pr.life * 0.5) * 0.25);
+          }
+          const drawSz = Math.round(Math.max(42, pr.r * 3.1));
+          const drawH = pr.kind === 'lightning' ? Math.round(drawSz * 1.45) : (pr.kind === 'pillar' ? Math.round(drawSz * 1.25) : drawSz);
+          ctx.drawImage(FX_SHEET, fxIdx * FX_CELL, 0, FX_CELL, FX_CELL, -Math.round(drawSz / 2), -Math.round(drawH / 2), drawSz, drawH);
         } else {
+          ctx.fillStyle = pr.color;
           ctx.fillRect(-pr.r, -pr.r, pr.r * 2, pr.r * 2);
           ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-pr.r * 0.45, -pr.r * 0.45, pr.r * 0.9, pr.r * 0.9);
+          ctx.strokeStyle = '#6B4C35'; ctx.lineWidth = 2; ctx.strokeRect(-pr.r, -pr.r, pr.r * 2, pr.r * 2);
         }
-        ctx.strokeStyle = '#6B4C35'; ctx.lineWidth = 2; ctx.strokeRect(-pr.r, -pr.r, pr.r * 2, pr.r * 2);
         ctx.restore();
       });
 

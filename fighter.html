@@ -145,31 +145,142 @@
     .sec-title { font-family: var(--font-display); font-size: 14px; margin: 0 0 8px; }
     .muted { color: var(--ink-soft); font-size: 13px; }
 
-    /* Fighter Select */
+    /* Fighter Select — Mortal Kombat / Street Fighter Arcade Edition */
+    .mk-stage {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background:
+        radial-gradient(circle at 22% 52%, rgba(149, 180, 84, 0.22), transparent 46%),
+        radial-gradient(circle at 78% 52%, rgba(238, 140, 116, 0.22), transparent 46%),
+        linear-gradient(180deg, #0D1326 0%, #162042 68%, #10172F 100%);
+      border: 4px solid var(--ink-brown);
+      box-shadow: inset 0 0 0 3px #28355E, 0 5px 0 rgba(107, 76, 53, 0.35);
+      padding: 12px 14px 10px;
+      overflow: hidden;
+    }
+    .mk-stage::after {
+      content: "";
+      position: absolute; left: 0; right: 0; bottom: 0; height: 28px;
+      background: repeating-linear-gradient(90deg, rgba(252,224,139,0.12) 0 2px, transparent 2px 32px),
+                  linear-gradient(180deg, rgba(252,224,139,0.18), rgba(13,19,38,0.85));
+      border-top: 2px solid rgba(252,224,139,0.35);
+      pointer-events: none;
+    }
+    .mk-slot {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      min-width: 0;
+    }
+    .mk-slot-head {
+      display: flex; align-items: center; gap: 6px; width: 100%; justify-content: center;
+    }
+    .mk-tag {
+      font-family: var(--font-display); font-size: 9px; padding: 2px 6px;
+      border: 2px solid #0D1326; color: #FFFFFF; letter-spacing: 0.04em;
+    }
+    .mk-tag.p1 { background: var(--sage-on); }
+    .mk-tag.p2 { background: var(--terra-err); }
+    .mk-lock-badge {
+      font-family: var(--font-display); font-size: 9px; padding: 2px 6px;
+      background: var(--gold-star); color: var(--ink-brown); border: 2px solid #0D1326;
+      opacity: 0; transform: scale(0.8); transition: opacity 0.15s, transform 0.15s;
+    }
+    .mk-lock-badge.show { opacity: 1; transform: scale(1); }
+
+    .mk-canvas-wrap {
+      position: relative; width: 100%; max-width: 240px; height: 184px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mk-canvas-wrap canvas {
+      width: 220px; height: 184px; display: block;
+    }
+    .mk-quote {
+      position: absolute; top: 2px; left: 50%; transform: translateX(-50%) scale(0.85);
+      background: #FFF9E6; color: #182140;
+      border: 3px solid var(--gold-star);
+      box-shadow: 0 4px 0 rgba(0,0,0,0.55);
+      padding: 6px 9px; border-radius: 6px;
+      font-family: var(--font-body); font-size: 12px; font-weight: 700; line-height: 1.2;
+      text-align: center; width: max-content; max-width: 220px;
+      opacity: 0; pointer-events: none; z-index: 6;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .mk-quote.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+    .mk-name {
+      font-family: var(--font-display); font-size: clamp(13px, 2.2vw, 17px);
+      color: var(--gold-hi); text-shadow: 2px 2px 0 #0D1326; text-align: center;
+    }
+    .mk-role {
+      font-size: 11px; font-weight: 700; color: #C5D4F0; text-align: center;
+    }
+
+    .mk-center {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      padding: 0 4px;
+    }
+    .mk-vs {
+      font-family: var(--font-display); font-size: clamp(24px, 4vw, 38px);
+      color: var(--gold-star); text-shadow: 3px 3px 0 #FF3B30, -2px -2px 0 #0D1326;
+      line-height: 1;
+    }
+    .mk-hint {
+      font-family: var(--font-display); font-size: 8px; color: #B9CBE8;
+      text-align: center; max-width: 140px; line-height: 1.4;
+    }
+
     .select-layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 12px; }
-    @media (max-width: 760px) { .select-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      .select-layout { grid-template-columns: 1fr; }
+      .mk-stage { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+      .mk-center { grid-column: 1 / -1; order: 3; flex-direction: row; justify-content: center; flex-wrap: wrap; }
+      .mk-canvas-wrap { height: 142px; }
+      .mk-canvas-wrap canvas { width: 170px; height: 142px; }
+    }
 
     .fighter-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
-    @media (max-width: 520px) { .fighter-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .fighter-grid { grid-template-columns: repeat(5, 1fr); gap: 5px; } }
 
     .f-card {
-      background: #F0D6B4; border: 3px solid var(--ink-brown);
-      box-shadow: inset 0 -3px 0 var(--panel-lip);
+      background: #1B2442; border: 3px solid #3C4D7D;
+      box-shadow: inset 0 -3px 0 #0D1326;
       padding: 6px 4px; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; gap: 4px;
-      position: relative; font-family: var(--font-body); color: var(--ink-brown);
+      position: relative; font-family: var(--font-body); color: #F7F9F0;
+      transition: transform 0.08s ease, border-color 0.08s ease;
     }
-    .f-card:hover { background: var(--panel-light); }
-    .f-card.p1 { background: #E2F0A9; box-shadow: inset 0 0 0 3px var(--sage-on); }
-    .f-card.p2 { background: #FAD4C8; box-shadow: inset 0 0 0 3px var(--terra-err); }
-    .f-card img { width: 54px; height: 54px; image-rendering: pixelated; border: 2px solid var(--ink-brown); background: #F0D6B4; }
+    .f-card:hover { background: #26345E; transform: translateY(-2px); }
+    .f-card.cursor-p1 {
+      border-color: var(--gold-hi);
+      box-shadow: 0 0 0 2px var(--sage-on), 0 0 14px rgba(149, 180, 84, 0.75);
+      background: #243840;
+      animation: mkCursorPulse 0.65s steps(2) infinite;
+    }
+    .f-card.cursor-p2 {
+      border-color: #FF6B52;
+      box-shadow: 0 0 0 2px var(--terra-err), 0 0 14px rgba(255, 107, 82, 0.75);
+      background: #3D2430;
+      animation: mkCursorPulse 0.65s steps(2) infinite;
+    }
+    .f-card.p1.locked { background: #2D4D2B; border-color: #C5E86C; }
+    .f-card.p2.locked { background: #522424; border-color: #FF6B52; }
+    @keyframes mkCursorPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.18); }
+    }
+    .f-card img { width: 54px; height: 54px; image-rendering: pixelated; border: 2px solid #0D1326; background: #10172F; }
+    @media (max-width: 520px) { .f-card img { width: 42px; height: 42px; } }
     .f-card span { font-size: 11px; font-weight: 700; text-align: center; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .p-badge {
-      position: absolute; top: 3px; left: 3px; font-family: var(--font-display); font-size: 8px;
-      padding: 1px 4px; border: 2px solid var(--ink-brown); color: var(--white);
+      position: absolute; top: 2px; left: 2px; font-family: var(--font-display); font-size: 8px;
+      padding: 1px 4px; border: 2px solid #0D1326; color: var(--white); z-index: 3;
     }
     .p-badge.b1 { background: var(--sage-on); }
-    .p-badge.b2 { background: var(--terra-err); left: auto; right: 3px; }
+    .p-badge.b2 { background: var(--terra-err); left: auto; right: 2px; }
 
     .kit-box { background: #F4DEC0; border: 3px solid var(--ink-brown); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .kit-row { display: flex; gap: 10px; align-items: center; }
@@ -551,7 +662,7 @@
         <!-- HEADER -->
         <header class="top-bar">
           <div class="brand-badge">
-            <div class="brand-title">BAYER FIGHTER<span class="brand-sub">ARCADE v2 · COMBOS, DASH &amp; PARRY</span></div>
+            <div class="brand-title">BAYER FIGHTER<span class="brand-sub">ARCADE v3 · 32-BIT HD EDITION</span></div>
           </div>
           <div class="row">
             <a href="./index.html" class="px-btn px-btn-sm">← HUB</a>
@@ -594,13 +705,48 @@
             </div>
           </div>
 
+          <!-- ARCADE CHARACTER SELECT STAGE (MK / SF ANIMATED PREVIEW) -->
+          <div class="mk-stage" id="mkStage">
+            <div class="mk-slot" id="mkSlotP1">
+              <div class="mk-slot-head">
+                <span class="mk-tag p1">P1 · VOS</span>
+                <span class="mk-lock-badge" id="mkLockP1">LISTO ✓</span>
+              </div>
+              <div class="mk-canvas-wrap">
+                <div class="mk-quote" id="mkQuoteP1"></div>
+                <canvas id="previewP1" width="240" height="200"></canvas>
+              </div>
+              <div class="mk-name" id="mkNameP1">BAYER</div>
+              <div class="mk-role" id="mkRoleP1">RAYO LÁSER</div>
+            </div>
+
+            <div class="mk-center">
+              <div class="mk-vs">VS</div>
+              <button type="button" class="px-btn px-btn-gold px-btn-sm" id="btnConfirmPick">✓ ELEGIR (ENTER)</button>
+              <div class="mk-hint" id="mkHint">FLECHAS / WASD MOVER · ENTER CONFIRMAR</div>
+            </div>
+
+            <div class="mk-slot" id="mkSlotP2">
+              <div class="mk-slot-head">
+                <span class="mk-tag p2" id="mkTagP2">CPU · RIVAL</span>
+                <span class="mk-lock-badge" id="mkLockP2">LISTO ✓</span>
+              </div>
+              <div class="mk-canvas-wrap">
+                <div class="mk-quote" id="mkQuoteP2"></div>
+                <canvas id="previewP2" width="240" height="200"></canvas>
+              </div>
+              <div class="mk-name" id="mkNameP2">EL OCTI</div>
+              <div class="mk-role" id="mkRoleP2">MODO BERSERKER</div>
+            </div>
+          </div>
+
           <div class="select-layout">
             <div class="px-panel col">
               <div class="row" style="justify-content:space-between;">
-                <h2 class="sec-title" style="margin:0;">ELEGÍ TU LUCHADOR (10)</h2>
+                <h2 class="sec-title" style="margin:0;">SELECCIÓN ARCADE (10)</h2>
                 <div class="row" id="cpuPickTargetWrap">
-                  <button class="px-btn px-btn-sm px-btn-primary" id="btnPickP1">ELIGIENDO: VOS (P1)</button>
-                  <button class="px-btn px-btn-sm" id="btnPickP2">RIVAL (CPU)</button>
+                  <button class="px-btn px-btn-sm px-btn-primary" id="btnPickP1">CURSOR: VOS (P1)</button>
+                  <button class="px-btn px-btn-sm" id="btnPickP2">CURSOR: RIVAL (CPU)</button>
                 </div>
               </div>
               <div class="fighter-grid" id="fighterGrid"></div>
@@ -764,6 +910,36 @@
       tj_dipi: '¡RECICLAJE NO JUTSU!'
     };
 
+    const SELECT_QUOTES = {
+      bayer:          { text: '¡Te voy a cocinar con mis ojos láser!', pitch: 0.92 },
+      bels:           { text: '¡Acomodate que hoy te hago un corte definitivo!', pitch: 1.22 },
+      el_loco_juanma: { text: '¡Objeción! ¡Preparate para el fallo de mi martillo!', pitch: 0.88 },
+      el_octi:        { text: '¡Traé una Quilmes bien fría que arranca el bardo!', pitch: 0.85 },
+      francesco:      { text: '¡Que la fuerza del cielo te agarre confesado!', pitch: 0.96 },
+      jlurbe:         { text: '¡Quedate quieto que salís movido en la foto!', pitch: 1.02 },
+      octa:           { text: '¡Agarrate porque se viene el tsunami!', pitch: 0.94 },
+      pipi:           { text: '¡No me subestimes por petisa, te demando!', pitch: 1.26 },
+      sofi_szpy:      { text: '¡Bancá que pongo el vivo... dale, ahora sí!', pitch: 1.24 },
+      tj_dipi:        { text: '¡A vos te mando derecho al reciclaje, dattebayo!', pitch: 1.05 }
+    };
+
+    function speakFighterQuote(id) {
+      if (!SFX.isOn() || !('speechSynthesis' in window)) return;
+      const q = SELECT_QUOTES[id];
+      if (!q) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(q.text);
+        u.lang = 'es-AR';
+        u.rate = 1.06;
+        u.pitch = q.pitch || 1.0;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const esVoice = voices.find(v => /es-AR|es-419|es-ES|es/i.test(v.lang));
+        if (esVoice) u.voice = esVoice;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
     function bakeWhiteSilhouette(img) {
       const c = document.createElement('canvas');
       c.width = img.naturalWidth;
@@ -854,6 +1030,8 @@
         isOn: () => on,
         toggle() { on = !on; localStorage.setItem('sm_sound', on ? 'on' : 'off'); if (on) t(520, 0.06); return on; },
         click: () => t(480, 0.04, 'triangle', 0.1),
+        selectMove: () => t(620, 0.045, 'square', 0.07, 0, 740),
+        selectConfirm: () => { t(440, 0.08, 'square', 0.1, 0); t(659, 0.09, 'square', 0.1, 0.06); t(880, 0.16, 'triangle', 0.12, 0.12); },
         punch: () => t(230, 0.07, 'square', 0.11, 0, 95),
         kick: () => t(175, 0.11, 'sawtooth', 0.12, 0, 65),
         finisher: () => { t(190, 0.14, 'sawtooth', 0.13, 0, 55); t(380, 0.08, 'square', 0.09, 0.02, 160); },
@@ -984,8 +1162,10 @@
       mode: 'cpu',
       cpuDiff: 'normal',
       pickingSlot: 1,
-      p1Id: 'octa',
+      p1Id: 'bayer',
       p2Id: 'el_octi',
+      p1Locked: false,
+      p2Locked: false,
       stage: 'estadio',
       myId: localStorage.getItem('sm_player_id') || ('f_' + Math.random().toString(36).slice(2, 9)),
       sb: null,
@@ -999,6 +1179,8 @@
     };
     localStorage.setItem('sm_player_id', app.myId);
 
+    const selectAnim = { tick: 0, p1PoseT: 0, p2PoseT: 0, raf: null, q1Timer: null, q2Timer: null };
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -1010,8 +1192,148 @@
     function getChar(id) { return ROSTER.find(r => r.id === id) || ROSTER[0]; }
 
     /* ============================================================
-       3. SELECT SCREEN UI
+       3. SELECT SCREEN UI (MORTAL KOMBAT / STREET FIGHTER STYLE)
        ============================================================ */
+    function drawSelectPreview(canvasId, fid, facing, poseT, locked) {
+      const cv = document.getElementById(canvasId);
+      if (!cv) return;
+      const c = cv.getContext('2d');
+      const cw = cv.width, ch = cv.height;
+      c.clearRect(0, 0, cw, ch);
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = 'high';
+
+      const chData = getChar(fid);
+      const aura = (chData.fighter && chData.fighter.aura) || '#FCE08B';
+      const t = selectAnim.tick;
+
+      // Spotlight & Aura glow behind fighter
+      c.save();
+      const rg = c.createRadialGradient(cw * 0.5, ch * 0.56, 10, cw * 0.5, ch * 0.56, poseT > 0 ? 102 : 84);
+      rg.addColorStop(0, poseT > 0 ? 'rgba(255,255,255,0.62)' : 'rgba(252,224,139,0.22)');
+      rg.addColorStop(0.45, poseT > 0 ? aura : (locked ? aura : 'rgba(125,211,232,0.16)'));
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = poseT > 0 ? 0.78 : (locked ? 0.42 : 0.32);
+      c.fillStyle = rg;
+      c.fillRect(0, 0, cw, ch);
+      c.restore();
+
+      // Ground shadow
+      c.fillStyle = 'rgba(0,0,0,0.52)';
+      c.beginPath();
+      c.ellipse(cw * 0.5, ch - 14, 52, 10, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Choose animated fighting stance frame!
+      let frameIdx = 0;
+      let sx = 1, sy = 1, offY = 0;
+      if (poseT > 0) {
+        frameIdx = 4; // Epic Ultimate/Power pose on confirm!
+        const pop = Math.sin((poseT / 72) * Math.PI);
+        sx = 1 + pop * 0.12;
+        sy = 1 + pop * 0.12;
+        offY = -pop * 8;
+      } else {
+        // Living fighting stance: breathing idle + periodic punch/kick warmup!
+        const cycle = t % 210;
+        if (cycle >= 140 && cycle < 156) frameIdx = 2; // Quick jab warmup
+        else if (cycle >= 164 && cycle < 182) frameIdx = 3; // Quick kick warmup
+        else frameIdx = 0;
+        const br = Math.sin(t * 0.12 + (facing < 0 ? 1.5 : 0));
+        sy = 1 + br * 0.032;
+        sx = 1 - br * 0.022;
+      }
+
+      // If Juanma just confirmed, flash his Blonde Mane pose briefly for extra hype!
+      const useBlonde = (fid === 'el_loco_juanma' && poseT > 0 && SHEET_SPRITES['el_loco_juanma_blonde']);
+      const sheet = useBlonde ? SHEET_SPRITES['el_loco_juanma_blonde'] : SHEET_SPRITES[fid];
+      const fullSp = FULL_SPRITES[fid];
+
+      c.save();
+      c.translate(cw * 0.5, ch - 14 + offY);
+      c.scale(facing * sx, sy);
+      const targetH = 168;
+      if (sheet && sheet.complete && sheet.naturalWidth >= SHEET_CELL_W * 6) {
+        const targetW = Math.round(SHEET_CELL_W * (targetH / SHEET_CELL_H));
+        c.drawImage(sheet, frameIdx * SHEET_CELL_W, 0, SHEET_CELL_W, SHEET_CELL_H, -targetW / 2, -targetH, targetW, targetH);
+      } else if (fullSp && fullSp.complete && fullSp.naturalWidth > 0) {
+        const targetW = Math.round(fullSp.naturalWidth * (targetH / fullSp.naturalHeight));
+        c.drawImage(fullSp, -targetW / 2, -targetH, targetW, targetH);
+      }
+      c.restore();
+
+      // Golden confirm burst ring
+      if (poseT > 54) {
+        const p = 1 - (poseT - 54) / 18;
+        c.save();
+        c.strokeStyle = '#FCE08B';
+        c.lineWidth = 3;
+        c.globalAlpha = 1 - p;
+        c.beginPath();
+        c.arc(cw * 0.5, ch * 0.52, 24 + p * 74, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+    }
+
+    function selectLoop() {
+      if (document.getElementById('screenSelect').classList.contains('hidden')) {
+        selectAnim.raf = null;
+        return;
+      }
+      selectAnim.tick++;
+      if (selectAnim.p1PoseT > 0) selectAnim.p1PoseT--;
+      if (selectAnim.p2PoseT > 0) selectAnim.p2PoseT--;
+      drawSelectPreview('previewP1', app.p1Id, 1, selectAnim.p1PoseT, app.p1Locked);
+      drawSelectPreview('previewP2', app.p2Id, -1, selectAnim.p2PoseT, app.p2Locked);
+      selectAnim.raf = requestAnimationFrame(selectLoop);
+    }
+
+    function startSelectLoop() {
+      if (!selectAnim.raf) selectAnim.raf = requestAnimationFrame(selectLoop);
+    }
+    function stopSelectLoop() {
+      if (selectAnim.raf) { cancelAnimationFrame(selectAnim.raf); selectAnim.raf = null; }
+    }
+
+    function showSelectQuote(slot, fid) {
+      const q = SELECT_QUOTES[fid];
+      if (!q) return;
+      const el = document.getElementById(slot === 1 ? 'mkQuoteP1' : 'mkQuoteP2');
+      el.textContent = `"${q.text}"`;
+      el.classList.add('show');
+      const key = slot === 1 ? 'q1Timer' : 'q2Timer';
+      clearTimeout(selectAnim[key]);
+      selectAnim[key] = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function setActiveSlotFighter(fid, playSound = true) {
+      const slot = app.mode === 'cpu' ? app.pickingSlot : (app.role === 'p1' ? 1 : 2);
+      const changed = (slot === 1 ? app.p1Id !== fid : app.p2Id !== fid);
+      if (slot === 1) { app.p1Id = fid; app.p1Locked = false; }
+      else { app.p2Id = fid; app.p2Locked = false; }
+      if (app.mode === 'online') sendOnline('pick', { role: app.role, fid });
+      if (changed && playSound) SFX.selectMove();
+      renderSelectUI();
+    }
+
+    function confirmCurrentPick() {
+      const slot = app.mode === 'cpu' ? app.pickingSlot : (app.role === 'p1' ? 1 : 2);
+      const fid = slot === 1 ? app.p1Id : app.p2Id;
+      SFX.selectConfirm();
+      speakFighterQuote(fid);
+      showSelectQuote(slot, fid);
+      if (slot === 1) {
+        app.p1Locked = true;
+        selectAnim.p1PoseT = 72;
+        if (app.mode === 'cpu' && !app.p2Locked) app.pickingSlot = 2;
+      } else {
+        app.p2Locked = true;
+        selectAnim.p2PoseT = 72;
+      }
+      renderSelectUI();
+    }
+
     function renderSelectUI() {
       document.getElementById('tabCpu').className = 'px-btn ' + (app.mode === 'cpu' ? 'px-btn-primary' : '');
       document.getElementById('tabOnline').className = 'px-btn ' + (app.mode === 'online' ? 'px-btn-primary' : '');
@@ -1025,12 +1347,33 @@
       document.getElementById('btnPickP1').className = 'px-btn px-btn-sm ' + (app.pickingSlot === 1 ? 'px-btn-primary' : '');
       document.getElementById('btnPickP2').className = 'px-btn px-btn-sm ' + (app.pickingSlot === 2 ? 'px-btn-danger' : '');
 
+      // Update MK/SF Stage Headers & Lock Badges
+      const c1 = getChar(app.p1Id), c2 = getChar(app.p2Id);
+      document.getElementById('mkNameP1').textContent = c1.label.toUpperCase();
+      document.getElementById('mkRoleP1').textContent = c1.fighter.title.toUpperCase();
+      document.getElementById('mkLockP1').classList.toggle('show', app.p1Locked);
+
+      document.getElementById('mkTagP2').textContent = app.mode === 'cpu' ? 'CPU · RIVAL' : 'P2 · RIVAL';
+      document.getElementById('mkNameP2').textContent = c2.label.toUpperCase();
+      document.getElementById('mkRoleP2').textContent = c2.fighter.title.toUpperCase();
+      document.getElementById('mkLockP2').classList.toggle('show', app.p2Locked);
+
+      const activeSlot = app.mode === 'cpu' ? app.pickingSlot : (app.role === 'p1' ? 1 : 2);
+      const confirmBtn = document.getElementById('btnConfirmPick');
+      if (app.mode === 'cpu' && app.p1Locked && app.p2Locked) {
+        confirmBtn.textContent = '⚔️ ¡LISTOS! ENTER PELEA';
+      } else {
+        confirmBtn.textContent = activeSlot === 1 ? '✓ CONFIRMAR P1 (ENTER)' : '✓ CONFIRMAR RIVAL (ENTER)';
+      }
+
       const grid = document.getElementById('fighterGrid');
       grid.innerHTML = ROSTER.map(r => {
         const isP1 = app.p1Id === r.id;
         const isP2 = app.p2Id === r.id;
+        const curCls = (activeSlot === 1 && isP1) ? 'cursor-p1' : ((activeSlot === 2 && isP2) ? 'cursor-p2' : '');
+        const lockCls = (isP1 && app.p1Locked ? 'locked ' : '') + (isP2 && app.p2Locked ? 'locked ' : '');
         return `
-          <button type="button" class="f-card ${isP1 ? 'p1' : ''} ${isP2 ? 'p2' : ''}" data-fid="${r.id}">
+          <button type="button" class="f-card ${isP1 ? 'p1' : ''} ${isP2 ? 'p2' : ''} ${curCls} ${lockCls}" data-fid="${r.id}">
             ${isP1 ? '<span class="p-badge b1">P1</span>' : ''}
             ${isP2 ? `<span class="p-badge b2">${app.mode === 'cpu' ? 'CPU' : 'P2'}</span>` : ''}
             <img src="${r.img}" alt="${r.label}" />
@@ -1040,20 +1383,24 @@
       }).join('');
 
       grid.querySelectorAll('.f-card').forEach(btn => {
+        const fid = btn.dataset.fid;
+        btn.onmouseenter = () => {
+          const curId = activeSlot === 1 ? app.p1Id : app.p2Id;
+          const isLocked = activeSlot === 1 ? app.p1Locked : app.p2Locked;
+          if (!isLocked && curId !== fid) setActiveSlotFighter(fid, true);
+        };
         btn.onclick = () => {
-          SFX.click();
-          const fid = btn.dataset.fid;
-          if (app.mode === 'cpu') {
-            if (app.pickingSlot === 1) app.p1Id = fid; else app.p2Id = fid;
+          const curId = activeSlot === 1 ? app.p1Id : app.p2Id;
+          if (curId === fid) {
+            confirmCurrentPick();
           } else {
-            if (app.role === 'p1') app.p1Id = fid; else app.p2Id = fid;
-            sendOnline('pick', { role: app.role, fid });
+            setActiveSlotFighter(fid, true);
+            confirmCurrentPick();
           }
-          renderSelectUI();
         };
       });
 
-      const inspectId = (app.mode === 'cpu' ? (app.pickingSlot === 1 ? app.p1Id : app.p2Id) : (app.role === 'p1' ? app.p1Id : app.p2Id));
+      const inspectId = (activeSlot === 1 ? app.p1Id : app.p2Id);
       const ch = getChar(inspectId);
       const fk = ch.fighter;
       document.getElementById('kitInspector').innerHTML = `
@@ -1095,6 +1442,7 @@
         btnStartFs.textContent = '⛶ PELEAR EN PANTALLA COMPLETA ▶';
         btnStart.textContent = '¡A PELEAR VS CPU! (NORMAL) ▶';
       }
+      startSelectLoop();
     }
 
     /* ============================================================
@@ -2959,11 +3307,52 @@
     };
     document.getElementById('btnMusic').textContent = 'MÚSICA: ' + (BGM.isOn() ? 'ON' : 'OFF');
 
-    document.getElementById('tabCpu').onclick = () => { SFX.click(); leaveOnlineChannel(); app.mode = 'cpu'; renderSelectUI(); };
-    document.getElementById('tabOnline').onclick = () => { SFX.click(); app.mode = 'online'; renderSelectUI(); };
+    document.getElementById('tabCpu').onclick = () => { SFX.click(); leaveOnlineChannel(); app.mode = 'cpu'; app.p1Locked = app.p2Locked = false; renderSelectUI(); };
+    document.getElementById('tabOnline').onclick = () => { SFX.click(); app.mode = 'online'; app.p1Locked = app.p2Locked = false; renderSelectUI(); };
     document.querySelectorAll('[data-diff]').forEach(b => { b.onclick = () => { SFX.click(); app.cpuDiff = b.dataset.diff; renderSelectUI(); }; });
-    document.getElementById('btnPickP1').onclick = () => { SFX.click(); app.pickingSlot = 1; renderSelectUI(); };
-    document.getElementById('btnPickP2').onclick = () => { SFX.click(); app.pickingSlot = 2; renderSelectUI(); };
+    document.getElementById('btnPickP1').onclick = () => { SFX.click(); app.pickingSlot = 1; app.p1Locked = false; renderSelectUI(); };
+    document.getElementById('btnPickP2').onclick = () => { SFX.click(); app.pickingSlot = 2; app.p2Locked = false; renderSelectUI(); };
+    document.getElementById('btnConfirmPick').onclick = () => {
+      if (app.mode === 'cpu' && app.p1Locked && app.p2Locked) {
+        launchMatchWithVsLoader({ fullscreen: !!document.fullscreenElement });
+      } else {
+        confirmCurrentPick();
+      }
+    };
+
+    // Mortal Kombat / Street Fighter Keyboard Cursor Navigation on Character Select!
+    window.addEventListener('keydown', (e) => {
+      if (game.running) return;
+      const selScreen = document.getElementById('screenSelect');
+      if (!selScreen || selScreen.classList.contains('hidden')) return;
+      if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) return;
+
+      const activeSlot = app.mode === 'cpu' ? app.pickingSlot : (app.role === 'p1' ? 1 : 2);
+      const curId = activeSlot === 1 ? app.p1Id : app.p2Id;
+      let idx = ROSTER.findIndex(r => r.id === curId);
+      if (idx < 0) idx = 0;
+
+      if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        e.preventDefault();
+        setActiveSlotFighter(ROSTER[(idx + 1) % ROSTER.length].id, true);
+      } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        e.preventDefault();
+        setActiveSlotFighter(ROSTER[(idx - 1 + ROSTER.length) % ROSTER.length].id, true);
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        setActiveSlotFighter(ROSTER[(idx + 5) % ROSTER.length].id, true);
+      } else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        setActiveSlotFighter(ROSTER[(idx - 5 + ROSTER.length) % ROSTER.length].id, true);
+      } else if (e.code === 'Enter' || e.code === 'Space') {
+        e.preventDefault();
+        if (app.mode === 'cpu' && app.p1Locked && app.p2Locked) {
+          launchMatchWithVsLoader({ fullscreen: !!document.fullscreenElement });
+        } else {
+          confirmCurrentPick();
+        }
+      }
+    });
     document.querySelectorAll('.stage-btn').forEach(b => {
       b.onclick = () => {
         SFX.click(); app.stage = b.dataset.stage;
@@ -2988,6 +3377,7 @@
     const STAGE_LABELS = { sprout: 'PRADERA SPROUT', asado: 'PATIO DE ASADO', estadio: 'ESTADIO NOCTURNO · MAR DEL PLATA' };
 
     function launchMatchWithVsLoader({ fullscreen = false } = {}) {
+      stopSelectLoop();
       if (fullscreen) enterFullscreenLandscape();
       const c1 = getChar(app.p1Id), c2 = getChar(app.p2Id);
       const vs = document.getElementById('vsLoader');
@@ -3068,6 +3458,8 @@
       BGM.stop();
       game.running = false;
       if (game.raf) cancelAnimationFrame(game.raf);
+      app.p1Locked = false;
+      app.p2Locked = false;
       document.getElementById('screenArena').classList.add('hidden');
       document.getElementById('screenSelect').classList.remove('hidden');
       renderSelectUI();

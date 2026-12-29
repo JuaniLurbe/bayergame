@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://zkugoupfjbtuyrzounfd.supabase.co wss://zkugoupfjbtuyrzounfd.supabase.co; img-src 'self' data:;" />
-  <title>BAYER FIGHTER v2 — Pelea 2D Arcade Pixel Art</title>
+  <title>BAYER FIGHTER v3 — Pelea 32-Bit HD Arcade</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -653,55 +653,229 @@
       #screenArena:not(.hidden) #joyZone { pointer-events: auto; width: 42vw; max-width: 240px; height: 56vh; max-height: 175px; }
       #screenArena:not(.hidden) #actionCluster { pointer-events: auto; opacity: 0.84; transform: scale(0.92); transform-origin: bottom right; }
     }
+    /* Settings Gear (Top-Right Always Accessible) */
+    .gear-btn {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 10020;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: #1B2442;
+      color: var(--gold-hi);
+      border: 3px solid var(--gold-star);
+      box-shadow: 0 3px 0 #0D1326, 0 0 12px rgba(252,224,139,0.28);
+      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.12s;
+    }
+    .gear-btn:hover { background: #26345E; transform: rotate(35deg) scale(1.06); }
+    .gear-btn.open { transform: rotate(90deg); background: var(--gold-star); color: #0D1326; }
+
+    .settings-popover {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 10025;
+      width: 248px;
+      background: #141D3B;
+      color: #F7F9F0;
+      border: 3px solid var(--gold-star);
+      box-shadow: 0 8px 0 rgba(10,14,28,0.85), 0 0 24px rgba(0,0,0,0.6);
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .settings-title {
+      font-family: var(--font-display); font-size: 11px; color: var(--gold-hi);
+      letter-spacing: 0.06em; border-bottom: 2px solid #28355E; padding-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .settings-popover .px-btn { width: 100%; justify-content: space-between; font-size: 10px; }
+
+    /* Arcade Wizard Screens (FS Gate -> Mode -> Difficulty -> Online) */
+    .wizard-screen {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 68vh; gap: 18px; padding: 18px 8px;
+    }
+    .wizard-card {
+      width: 100%; max-width: 680px;
+      background: linear-gradient(180deg, #141D3B 0%, #0D1326 100%);
+      border: 4px solid var(--gold-star);
+      box-shadow: inset 0 0 0 3px #28355E, 0 8px 0 rgba(13,19,38,0.55);
+      padding: 26px 22px;
+      display: flex; flex-direction: column; align-items: center; gap: 16px;
+      text-align: center; color: #F7F9F0;
+    }
+    .wizard-badge {
+      font-family: var(--font-display); font-size: 10px; letter-spacing: 0.1em;
+      background: rgba(252,224,139,0.16); color: var(--gold-hi);
+      border: 2px solid var(--gold-star); padding: 4px 10px;
+    }
+    .wizard-title {
+      font-family: var(--font-display); font-size: clamp(18px, 4vw, 28px);
+      color: var(--gold-star); text-shadow: 3px 3px 0 #FF3B30, -1px -1px 0 #0D1326;
+      margin: 0; line-height: 1.2;
+    }
+    .wizard-desc {
+      font-size: 15px; color: #D4E1F7; max-width: 500px; line-height: 1.45; margin: 0;
+    }
+    .choice-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: 100%;
+    }
+    .choice-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    @media (max-width: 620px) {
+      .choice-grid, .choice-grid.cols-3 { grid-template-columns: 1fr; }
+    }
+    .arcade-choice {
+      background: #1B274A; border: 3px solid #485E99;
+      box-shadow: inset 0 -5px 0 #0D1326;
+      padding: 18px 14px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      color: #FFFFFF; text-align: center;
+      transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
+    }
+    .arcade-choice:hover {
+      background: #253666; border-color: var(--gold-hi);
+      transform: translateY(-3px);
+      box-shadow: inset 0 -5px 0 #0D1326, 0 0 18px rgba(252,224,139,0.32);
+    }
+    .arcade-choice:active { transform: translateY(1px); }
+    .arcade-choice .c-ico { font-size: 30px; line-height: 1; }
+    .arcade-choice .c-title { font-family: var(--font-display); font-size: 14px; color: var(--gold-hi); }
+    .arcade-choice .c-sub { font-size: 12px; color: #C5D4F0; line-height: 1.3; }
+    .arcade-choice.easy { border-color: #74B83E; }
+    .arcade-choice.normal { border-color: #F2C14E; }
+    .arcade-choice.hard { border-color: #FF4D38; }
+
+    .select-top-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #141D3B; color: #F7F9F0;
+      border: 3px solid var(--ink-brown); padding: 8px 12px;
+    }
+    .select-mode-pill {
+      font-family: var(--font-display); font-size: 11px; color: var(--gold-hi);
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
   </style>
 </head>
 <body>
+  <!-- FLOATING SETTINGS GEAR (TOP-RIGHT) -->
+  <button type="button" class="gear-btn" id="btnGear" aria-label="Configuración de audio">⚙</button>
+  <div class="settings-popover hidden" id="settingsPopover">
+    <div class="settings-title"><span>⚙ CONFIGURACIÓN</span><span style="cursor:pointer;" id="btnCloseGear">✕</span></div>
+    <button type="button" class="px-btn px-btn-sm px-btn-gold" id="btnMusic"><span>🎵 MÚSICA</span><strong id="lblMusicState">ON</strong></button>
+    <button type="button" class="px-btn px-btn-sm px-btn-gold" id="btnSound"><span>🔊 EFECTOS (SFX)</span><strong id="lblSoundState">ON</strong></button>
+    <button type="button" class="px-btn px-btn-sm px-btn-gold" id="btnVoice"><span>🗣️ VOCES</span><strong id="lblVoiceState">ON</strong></button>
+    <button type="button" class="px-btn px-btn-sm" id="btnTopFullscreen"><span>⛶ PANTALLA COMPLETA</span><span>▶</span></button>
+    <a href="./index.html" class="px-btn px-btn-sm"><span>← VOLVER AL HUB</span><span>🏠</span></a>
+  </div>
+
   <div class="shell">
     <div class="canvas-bg">
       <div class="wrap">
-        <!-- HEADER -->
-        <header class="top-bar">
+        <!-- COMPACT HEADER -->
+        <header class="top-bar" style="padding-right:52px;">
           <div class="brand-badge">
             <div class="brand-title">BAYER FIGHTER<span class="brand-sub">ARCADE v3 · 32-BIT HD EDITION</span></div>
           </div>
           <div class="row">
             <a href="./index.html" class="px-btn px-btn-sm">← HUB</a>
-            <button class="px-btn px-btn-sm px-btn-gold" id="btnTopFullscreen">⛶ FULLSCREEN</button>
-            <button class="px-btn px-btn-sm" id="btnMusic">MÚSICA: ON</button>
-            <button class="px-btn px-btn-sm" id="btnSound">SFX: ON</button>
           </div>
         </header>
 
-        <!-- SCREEN 1: SELECT FIGHTER & MODE -->
-        <section id="screenSelect" class="col">
-          <div class="px-panel row" style="justify-content:space-between;">
-            <div class="row">
-              <button class="px-btn px-btn-primary" id="tabCpu">1v1 VS CPU</button>
-              <button class="px-btn" id="tabOnline">1v1 ONLINE (SALA)</button>
-            </div>
-            <div class="row" id="cpuDiffWrap">
-              <span class="muted" style="font-weight:700;">Dificultad:</span>
-              <button class="px-btn px-btn-sm" data-diff="easy">TRANQUI</button>
-              <button class="px-btn px-btn-sm px-btn-gold" data-diff="normal">PICANTE</button>
-              <button class="px-btn px-btn-sm" data-diff="hard">IMPOSIBLE</button>
+        <!-- STEP 0: FULLSCREEN AUTHORIZATION GATE -->
+        <section id="screenFsGate" class="wizard-screen">
+          <div class="wizard-card">
+            <span class="wizard-badge">⚠️ AVISO DE PANTALLA COMPLETA</span>
+            <h1 class="wizard-title">BAYER FIGHTER 32-BIT HD</h1>
+            <p class="wizard-desc">
+              El juego se va a abrir en <strong>Pantalla Completa</strong> (y en horizontal si estás desde el celular) para que tengas la mejor experiencia arcade y controles cómodos.
+            </p>
+            <button type="button" class="px-btn px-btn-danger" id="btnAuthFs" style="font-size:14px;padding:14px 24px;width:100%;max-width:420px;">
+              ⛶ AUTORIZAR PANTALLA COMPLETA Y ENTRAR ▶
+            </button>
+            <button type="button" class="px-btn px-btn-sm" id="btnSkipFs">
+              Continuar en modo ventana
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 1: MODE SELECTION (1v1 CPU vs 1v1 ONLINE) -->
+        <section id="screenMode" class="wizard-screen hidden">
+          <div class="wizard-card">
+            <span class="wizard-badge">PASO 1 · MODO DE JUEGO</span>
+            <h2 class="wizard-title">¿CÓMO QUERÉS PELEAR?</h2>
+            <div class="choice-grid">
+              <button type="button" class="arcade-choice" id="chooseCpu">
+                <span class="c-ico">🤖</span>
+                <span class="c-title">1 vs 1 · VS CPU</span>
+                <span class="c-sub">Peleá contra la máquina eligiendo tu dificultad favorita.</span>
+              </button>
+              <button type="button" class="arcade-choice" id="chooseOnline">
+                <span class="c-ico">🌐</span>
+                <span class="c-title">1 vs 1 · ONLINE</span>
+                <span class="c-sub">Creá una sala privada y pasale el link a un amigo.</span>
+              </button>
             </div>
           </div>
+        </section>
 
-          <div class="px-panel row hidden" id="onlineBar" style="justify-content:space-between;">
-            <div class="row" id="onlineCreateJoin">
-              <button class="px-btn px-btn-primary" id="btnCreateFight">CREAR SALA 1v1</button>
-              <input id="joinFightCode" class="px-input" maxlength="6" placeholder="ABCD" />
-              <button class="px-btn px-btn-gold" id="btnJoinFight">UNIRSE</button>
+        <!-- STEP 2A: DIFFICULTY SELECTION (CPU) -->
+        <section id="screenDiff" class="wizard-screen hidden">
+          <div class="wizard-card">
+            <span class="wizard-badge">PASO 2 · DIFICULTAD CPU</span>
+            <h2 class="wizard-title">ELEGÍ LA DIFICULTAD</h2>
+            <div class="choice-grid cols-3">
+              <button type="button" class="arcade-choice easy" data-diff="easy">
+                <span class="c-ico">🟢</span>
+                <span class="c-title">TRANQUI</span>
+                <span class="c-sub">Ideal para calentar y probar poderes.</span>
+              </button>
+              <button type="button" class="arcade-choice normal" data-diff="normal">
+                <span class="c-ico">🟡</span>
+                <span class="c-title">PICANTE</span>
+                <span class="c-sub">Pelea pareja con combos y ultimates.</span>
+              </button>
+              <button type="button" class="arcade-choice hard" data-diff="hard">
+                <span class="c-ico">🔴</span>
+                <span class="c-title">IMPOSIBLE</span>
+                <span class="c-sub">IA agresiva nivel torneo. ¡Suerte!</span>
+              </button>
             </div>
-            <div class="row hidden" id="onlineRoomInfo" style="width:100%;justify-content:space-between;">
-              <div class="row">
-                <span style="font-family:var(--font-display);font-size:15px;">SALA: <strong id="fightRoomCodeLbl">----</strong></span>
-                <span class="muted" id="onlineStatusLbl">Esperando rival...</span>
-              </div>
-              <div class="row">
-                <button class="px-btn px-btn-sm px-btn-gold" id="btnCopyFightLink">COPIAR LINK</button>
-                <button class="px-btn px-btn-sm px-btn-danger" id="btnLeaveFight">SALIR</button>
-              </div>
+            <button type="button" class="px-btn px-btn-sm" id="btnDiffBack">← VOLVER A MODO</button>
+          </div>
+        </section>
+
+        <!-- STEP 2B: ONLINE ROOM SETUP -->
+        <section id="screenOnline" class="wizard-screen hidden">
+          <div class="wizard-card">
+            <span class="wizard-badge">PASO 2 · SALA 1v1 ONLINE</span>
+            <h2 class="wizard-title">CREÁ O UNITE A UNA SALA</h2>
+            <p class="wizard-desc">Creá una sala para jugar como <strong>P1</strong> o ingresá el código de 4 letras que te pasó tu rival.</p>
+            <div class="row" style="justify-content:center;width:100%;">
+              <button type="button" class="px-btn px-btn-primary" id="btnCreateFight" style="font-size:13px;padding:12px 18px;">CREAR SALA 1v1</button>
+              <input id="joinFightCode" class="px-input" maxlength="6" placeholder="ABCD" />
+              <button type="button" class="px-btn px-btn-gold" id="btnJoinFight" style="font-size:13px;padding:12px 18px;">UNIRSE</button>
+            </div>
+            <button type="button" class="px-btn px-btn-sm" id="btnOnlineBack">← VOLVER A MODO</button>
+          </div>
+        </section>
+
+        <!-- STEP 3: ARCADE CHARACTER SELECT (MK / SF EDITION) -->
+        <section id="screenSelect" class="col hidden">
+          <div class="select-top-bar">
+            <div class="select-mode-pill">
+              <span id="selectModeBadge">🤖 1v1 VS CPU · PICANTE</span>
+              <span class="hidden" id="onlineRoomInfo">
+                · SALA: <strong id="fightRoomCodeLbl">----</strong>
+                (<span id="onlineStatusLbl">Esperando rival...</span>)
+              </span>
+            </div>
+            <div class="row">
+              <button type="button" class="px-btn px-btn-sm px-btn-gold hidden" id="btnCopyFightLink">COPIAR LINK</button>
+              <button type="button" class="px-btn px-btn-sm px-btn-danger hidden" id="btnLeaveFight">SALIR SALA</button>
+              <button type="button" class="px-btn px-btn-sm" id="btnBackToMode">← CAMBIAR MODO</button>
             </div>
           </div>
 
@@ -923,20 +1097,35 @@
       tj_dipi:        { text: '¡A vos te mando derecho al reciclaje, dattebayo!', pitch: 1.05 }
     };
 
+    let voiceEnabled = localStorage.getItem('sm_voice') !== 'off';
+    let currentVoiceAudio = null;
+
     function speakFighterQuote(id) {
-      if (!SFX.isOn() || !('speechSynthesis' in window)) return;
+      if (!voiceEnabled) return;
       const q = SELECT_QUOTES[id];
       if (!q) return;
+      // 1) Try pre-generated AI / recorded MP3 in ./audio/${id}.mp3 (0ms latency, real voice!)
       try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(q.text);
-        u.lang = 'es-AR';
-        u.rate = 1.06;
-        u.pitch = q.pitch || 1.0;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const esVoice = voices.find(v => /es-AR|es-419|es-ES|es/i.test(v.lang));
-        if (esVoice) u.voice = esVoice;
-        window.speechSynthesis.speak(u);
+        if (currentVoiceAudio) { currentVoiceAudio.pause(); currentVoiceAudio = null; }
+        const a = new Audio(`./audio/${id}.mp3`);
+        a.volume = 0.95;
+        currentVoiceAudio = a;
+        const fallback = () => {
+          if (!voiceEnabled || !('speechSynthesis' in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(q.text);
+            u.lang = 'es-AR';
+            u.rate = 1.06;
+            u.pitch = q.pitch || 1.0;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const esVoice = voices.find(v => /es-AR|es-419|es-ES|es/i.test(v.lang));
+            if (esVoice) u.voice = esVoice;
+            window.speechSynthesis.speak(u);
+          } catch (_) {}
+        };
+        a.onerror = fallback;
+        a.play().catch(fallback);
       } catch (_) {}
     }
 
@@ -1334,18 +1523,33 @@
       renderSelectUI();
     }
 
-    function renderSelectUI() {
-      document.getElementById('tabCpu').className = 'px-btn ' + (app.mode === 'cpu' ? 'px-btn-primary' : '');
-      document.getElementById('tabOnline').className = 'px-btn ' + (app.mode === 'online' ? 'px-btn-primary' : '');
-      document.getElementById('cpuDiffWrap').classList.toggle('hidden', app.mode !== 'cpu');
-      document.getElementById('onlineBar').classList.toggle('hidden', app.mode !== 'online');
-      document.getElementById('cpuPickTargetWrap').classList.toggle('hidden', app.mode !== 'cpu');
-
-      document.querySelectorAll('[data-diff]').forEach(b => {
-        b.className = 'px-btn px-btn-sm ' + (b.dataset.diff === app.cpuDiff ? 'px-btn-gold' : '');
+    const ALL_SCREENS = ['screenFsGate', 'screenMode', 'screenDiff', 'screenOnline', 'screenSelect', 'screenArena'];
+    function showScreen(id) {
+      ALL_SCREENS.forEach(sid => {
+        const el = document.getElementById(sid);
+        if (el) el.classList.toggle('hidden', sid !== id);
       });
+      if (id === 'screenSelect') startSelectLoop();
+      else stopSelectLoop();
+    }
+
+    const DIFF_LABELS = { easy: '🟢 TRANQUI', normal: '🟡 PICANTE', hard: '🔴 IMPOSIBLE' };
+
+    function renderSelectUI() {
+      document.getElementById('cpuPickTargetWrap').classList.toggle('hidden', app.mode !== 'cpu');
       document.getElementById('btnPickP1').className = 'px-btn px-btn-sm ' + (app.pickingSlot === 1 ? 'px-btn-primary' : '');
       document.getElementById('btnPickP2').className = 'px-btn px-btn-sm ' + (app.pickingSlot === 2 ? 'px-btn-danger' : '');
+
+      const modeBadge = document.getElementById('selectModeBadge');
+      if (modeBadge) {
+        modeBadge.textContent = app.mode === 'cpu'
+          ? `🤖 1v1 VS CPU · ${DIFF_LABELS[app.cpuDiff] || 'PICANTE'}`
+          : '🌐 1v1 ONLINE';
+      }
+      const inOnlineRoom = (app.mode === 'online' && !!app.roomCode);
+      document.getElementById('onlineRoomInfo')?.classList.toggle('hidden', !inOnlineRoom);
+      document.getElementById('btnCopyFightLink')?.classList.toggle('hidden', !inOnlineRoom);
+      document.getElementById('btnLeaveFight')?.classList.toggle('hidden', !inOnlineRoom);
 
       // Update MK/SF Stage Headers & Lock Badges
       const c1 = getChar(app.p1Id), c2 = getChar(app.p2Id);
@@ -1471,8 +1675,7 @@
       app.lastRemoteSeq = -1;
       app.mySeq = 0;
 
-      document.getElementById('onlineCreateJoin').classList.add('hidden');
-      document.getElementById('onlineRoomInfo').classList.remove('hidden');
+      document.getElementById('onlineRoomInfo')?.classList.remove('hidden');
       document.getElementById('fightRoomCodeLbl').textContent = code;
       document.getElementById('onlineStatusLbl').textContent = 'Conectando...';
 
@@ -1550,8 +1753,7 @@
     function leaveOnlineChannel() {
       if (app.channel && app.sb) app.sb.removeChannel(app.channel);
       app.channel = null; app.roomCode = null; app.peerConnected = false;
-      document.getElementById('onlineCreateJoin').classList.remove('hidden');
-      document.getElementById('onlineRoomInfo').classList.add('hidden');
+      document.getElementById('onlineRoomInfo')?.classList.add('hidden');
       renderSelectUI();
     }
 
@@ -3294,22 +3496,105 @@
       btn.addEventListener('pointercancel', up);
     });
 
-    // Header & Screen Controls
-    document.getElementById('btnSound').onclick = () => {
-      const on = SFX.toggle();
-      document.getElementById('btnSound').textContent = 'SFX: ' + (on ? 'ON' : 'OFF');
-    };
-    document.getElementById('btnSound').textContent = 'SFX: ' + (SFX.isOn() ? 'ON' : 'OFF');
+    // Settings Gear Popover (Top-Right Always Accessible)
+    const gearBtn = document.getElementById('btnGear');
+    const settingsPop = document.getElementById('settingsPopover');
+    function toggleGear(forceClose = false) {
+      const willOpen = !forceClose && settingsPop.classList.contains('hidden');
+      settingsPop.classList.toggle('hidden', !willOpen);
+      gearBtn.classList.toggle('open', willOpen);
+    }
+    gearBtn.onclick = (e) => { e.stopPropagation(); SFX.click(); toggleGear(); };
+    document.getElementById('btnCloseGear').onclick = () => { SFX.click(); toggleGear(true); };
+    document.addEventListener('click', (e) => {
+      if (!settingsPop.classList.contains('hidden') && !settingsPop.contains(e.target) && e.target !== gearBtn) {
+        toggleGear(true);
+      }
+    });
 
-    document.getElementById('btnMusic').onclick = () => {
-      const on = BGM.toggle();
-      document.getElementById('btnMusic').textContent = 'MÚSICA: ' + (on ? 'ON' : 'OFF');
+    function syncAudioLabels() {
+      const sOn = SFX.isOn(), mOn = BGM.isOn(), vOn = voiceEnabled;
+      document.getElementById('lblSoundState').textContent = sOn ? 'ON' : 'OFF';
+      document.getElementById('btnSound').className = 'px-btn px-btn-sm ' + (sOn ? 'px-btn-gold' : '');
+      document.getElementById('lblMusicState').textContent = mOn ? 'ON' : 'OFF';
+      document.getElementById('btnMusic').className = 'px-btn px-btn-sm ' + (mOn ? 'px-btn-gold' : '');
+      document.getElementById('lblVoiceState').textContent = vOn ? 'ON' : 'OFF';
+      document.getElementById('btnVoice').className = 'px-btn px-btn-sm ' + (vOn ? 'px-btn-gold' : '');
+    }
+    document.getElementById('btnSound').onclick = () => { SFX.toggle(); syncAudioLabels(); };
+    document.getElementById('btnMusic').onclick = () => { BGM.toggle(); syncAudioLabels(); };
+    document.getElementById('btnVoice').onclick = () => {
+      voiceEnabled = !voiceEnabled;
+      localStorage.setItem('sm_voice', voiceEnabled ? 'on' : 'off');
+      if (!voiceEnabled) {
+        try { window.speechSynthesis?.cancel(); } catch (_) {}
+        if (currentVoiceAudio) { currentVoiceAudio.pause(); currentVoiceAudio = null; }
+      }
+      SFX.click();
+      syncAudioLabels();
     };
-    document.getElementById('btnMusic').textContent = 'MÚSICA: ' + (BGM.isOn() ? 'ON' : 'OFF');
+    syncAudioLabels();
 
-    document.getElementById('tabCpu').onclick = () => { SFX.click(); leaveOnlineChannel(); app.mode = 'cpu'; app.p1Locked = app.p2Locked = false; renderSelectUI(); };
-    document.getElementById('tabOnline').onclick = () => { SFX.click(); app.mode = 'online'; app.p1Locked = app.p2Locked = false; renderSelectUI(); };
-    document.querySelectorAll('[data-diff]').forEach(b => { b.onclick = () => { SFX.click(); app.cpuDiff = b.dataset.diff; renderSelectUI(); }; });
+    // Arcade Step-by-Step Flow: FS Gate -> Mode -> Difficulty/Online -> Character Select
+    const pendingPeleaCode = new URLSearchParams(location.search).get('pelea');
+    function proceedAfterFsGate() {
+      if (pendingPeleaCode && /^[A-Z0-9]{4,6}$/i.test(pendingPeleaCode)) {
+        app.mode = 'online';
+        joinOnlineChannel(pendingPeleaCode.toUpperCase(), 'p2');
+        showScreen('screenSelect');
+      } else {
+        showScreen('screenMode');
+      }
+    }
+
+    document.getElementById('btnAuthFs').onclick = async () => {
+      SFX.selectConfirm();
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock('landscape').catch(() => {});
+        }
+      } catch (_) {}
+      proceedAfterFsGate();
+    };
+    document.getElementById('btnSkipFs').onclick = () => { SFX.click(); proceedAfterFsGate(); };
+
+    document.getElementById('chooseCpu').onclick = () => {
+      SFX.selectConfirm();
+      leaveOnlineChannel();
+      app.mode = 'cpu';
+      app.p1Locked = app.p2Locked = false;
+      app.pickingSlot = 1;
+      showScreen('screenDiff');
+    };
+    document.getElementById('chooseOnline').onclick = () => {
+      SFX.selectConfirm();
+      app.mode = 'online';
+      app.p1Locked = app.p2Locked = false;
+      showScreen('screenOnline');
+    };
+
+    document.querySelectorAll('#screenDiff [data-diff]').forEach(b => {
+      b.onclick = () => {
+        SFX.selectConfirm();
+        app.cpuDiff = b.dataset.diff;
+        app.p1Locked = app.p2Locked = false;
+        app.pickingSlot = 1;
+        renderSelectUI();
+        showScreen('screenSelect');
+      };
+    });
+    document.getElementById('btnDiffBack').onclick = () => { SFX.click(); showScreen('screenMode'); };
+    document.getElementById('btnOnlineBack').onclick = () => { SFX.click(); leaveOnlineChannel(); showScreen('screenMode'); };
+    document.getElementById('btnBackToMode').onclick = () => {
+      SFX.click();
+      leaveOnlineChannel();
+      app.p1Locked = app.p2Locked = false;
+      showScreen('screenMode');
+    };
+
     document.getElementById('btnPickP1').onclick = () => { SFX.click(); app.pickingSlot = 1; app.p1Locked = false; renderSelectUI(); };
     document.getElementById('btnPickP2').onclick = () => { SFX.click(); app.pickingSlot = 2; app.p2Locked = false; renderSelectUI(); };
     document.getElementById('btnConfirmPick').onclick = () => {
@@ -3361,18 +3646,24 @@
       };
     });
 
-    document.getElementById('btnCreateFight').onclick = () => { SFX.click(); joinOnlineChannel(genCode(), 'p1'); };
+    document.getElementById('btnCreateFight').onclick = () => {
+      SFX.selectConfirm();
+      joinOnlineChannel(genCode(), 'p1');
+      showScreen('screenSelect');
+    };
     document.getElementById('btnJoinFight').onclick = () => {
       const code = document.getElementById('joinFightCode').value.trim().toUpperCase();
       if (!/^[A-Z0-9]{4,6}$/.test(code)) { toast('Código inválido (4 letras/números)'); return; }
-      SFX.click(); joinOnlineChannel(code, 'p2');
+      SFX.selectConfirm();
+      joinOnlineChannel(code, 'p2');
+      showScreen('screenSelect');
     };
     document.getElementById('btnCopyFightLink').onclick = async () => {
       SFX.click();
       await navigator.clipboard?.writeText(location.origin + location.pathname + '?pelea=' + app.roomCode);
       toast('Link de pelea copiado.');
     };
-    document.getElementById('btnLeaveFight').onclick = () => { SFX.click(); leaveOnlineChannel(); };
+    document.getElementById('btnLeaveFight').onclick = () => { SFX.click(); leaveOnlineChannel(); showScreen('screenOnline'); };
 
     const STAGE_LABELS = { sprout: 'PRADERA SPROUT', asado: 'PATIO DE ASADO', estadio: 'ESTADIO NOCTURNO · MAR DEL PLATA' };
 
@@ -3454,25 +3745,21 @@
     });
 
     function exitArena() {
-      exitFullscreenLandscape();
       BGM.stop();
       game.running = false;
       if (game.raf) cancelAnimationFrame(game.raf);
+      document.getElementById('screenArena').classList.remove('fs-mode');
       app.p1Locked = false;
       app.p2Locked = false;
-      document.getElementById('screenArena').classList.add('hidden');
-      document.getElementById('screenSelect').classList.remove('hidden');
       renderSelectUI();
+      showScreen('screenSelect');
     }
     document.getElementById('btnExitArena').onclick = exitArena;
     document.getElementById('btnChangeFighter').onclick = exitArena;
 
-    const peleaCode = new URLSearchParams(location.search).get('pelea');
-    if (peleaCode && /^[A-Z0-9]{4,6}$/i.test(peleaCode)) {
-      app.mode = 'online';
-      joinOnlineChannel(peleaCode.toUpperCase(), 'p2');
-    }
+    // Boot into Step 0: Fullscreen Authorization Gate
     renderSelectUI();
+    showScreen('screenFsGate');
   </script>
 </body>
 </html>

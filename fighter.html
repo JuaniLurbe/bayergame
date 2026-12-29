@@ -644,7 +644,7 @@
           <button type="button" class="fs-exit-btn" id="btnExitFs">✕ SALIR</button>
 
           <div class="arena-wrap">
-            <canvas id="gameCanvas" width="640" height="360"></canvas>
+            <canvas id="gameCanvas" width="960" height="540"></canvas>
             <div class="arena-banner" id="arenaBanner">
               <div class="arena-banner-text" id="arenaBannerText">ROUND 1</div>
               <div class="arena-banner-sub hidden" id="arenaBannerSub"></div>
@@ -734,8 +734,8 @@
     const WHITE_SILHOUETTES = {};
     const SHEET_SPRITES = {};
     const WHITE_SHEET_SILHOUETTES = {};
-    const SHEET_CELL_W = 160, SHEET_CELL_H = 152;
-    const FX_CELL = 96;
+    const SHEET_CELL_W = 256, SHEET_CELL_H = 240;
+    const FX_CELL = 144;
     const FX_MAP = {
       scissors: 0, gavel: 1, beer: 2, orb: 3,
       lightning: 4, photo: 5, flash: 5, wave: 6, ankle: 6,
@@ -743,6 +743,26 @@
     };
     const FX_SHEET = new Image();
     FX_SHEET.src = './sprites/fx_sheet.png';
+
+    const STAGE_IMGS = {};
+    ['estadio', 'asado', 'sprout'].forEach(st => {
+      const im = new Image();
+      im.src = './sprites/stage_' + st + '.jpg';
+      STAGE_IMGS[st] = im;
+    });
+
+    const ULT_CRIES = {
+      bayer: '¡MIRAME A LOS OJOS!',
+      bels: '¡CORTE DEFINITIVO!',
+      el_loco_juanma: '¡OBJECIÓN FINAL! ¡A PEINARSE!',
+      el_octi: '¡FONDO BLANCO, PAPÁ!',
+      francesco: '¡QUE CAIGA EL CIELO!',
+      jlurbe: '¡SONREÍ PARA LA FOTO!',
+      octa: '¡SE VIENE LA OLA!',
+      pipi: '¡TEMBLÁ ANTE LA LEY!',
+      sofi_szpy: '¡EN VIVO PARA 100K!',
+      tj_dipi: '¡RECICLAJE NO JUTSU!'
+    };
 
     function bakeWhiteSilhouette(img) {
       const c = document.createElement('canvas');
@@ -834,6 +854,26 @@
         sp: () => { t(440, 0.08, 'square', 0.09, 0, 760); t(660, 0.1, 'triangle', 0.09, 0.05); },
         laser: () => t(880, 0.35, 'sawtooth', 0.11, 0, 220),
         ultCharge: () => { [330, 440, 659, 880].forEach((f, i) => t(f, 0.09, 'triangle', 0.11, i * 0.05)); },
+        ultTheme(id) {
+          // 1.5-second signature Ultimate music jingle tailored per fighter!
+          const themes = {
+            bayer:          { type: 'sawtooth', notes: [220, 330, 440, 587, 659, 880, 1174, 880], step: 0.15 },
+            bels:           { type: 'triangle', notes: [523, 659, 784, 1046, 987, 1046, 1318, 1568], step: 0.15 },
+            el_loco_juanma: { type: 'sawtooth', notes: [196, 196, 293, 392, 440, 493, 587, 784], step: 0.16 },
+            el_octi:        { type: 'sawtooth', notes: [146, 146, 174, 196, 220, 261, 293, 392], step: 0.16 },
+            francesco:      { type: 'triangle', notes: [261, 329, 392, 523, 659, 784, 1046, 1046], step: 0.17 },
+            jlurbe:         { type: 'square',   notes: [392, 523, 659, 523, 784, 659, 1046, 1318], step: 0.15 },
+            octa:           { type: 'triangle', notes: [293, 369, 440, 587, 739, 880, 739, 1174], step: 0.16 },
+            pipi:           { type: 'square',   notes: [220, 261, 329, 440, 523, 659, 880, 1046], step: 0.15 },
+            sofi_szpy:      { type: 'triangle', notes: [587, 739, 880, 1174, 987, 1174, 1480, 1760], step: 0.15 },
+            tj_dipi:        { type: 'square',   notes: [329, 392, 493, 587, 659, 784, 987, 1318], step: 0.14 }
+          };
+          const th = themes[id] || themes.bayer;
+          th.notes.forEach((freq, i) => {
+            t(freq, th.step * 1.35, th.type, 0.10, i * th.step);
+            if (i % 2 === 0) t(freq * 0.5, th.step * 1.8, 'triangle', 0.08, i * th.step);
+          });
+        },
         ult: () => { [330, 440, 554, 659, 880].forEach((f, i) => t(f, 0.12, 'square', 0.1, i * 0.05)); },
         ko: () => { t(260, 0.22, 'sawtooth', 0.14, 0, 70); t(180, 0.38, 'sawtooth', 0.14, 0.18, 52); },
         win: () => { [523, 659, 784, 1046].forEach((f, i) => t(f, 0.16, 'triangle', 0.12, i * 0.09)); }
@@ -1160,10 +1200,11 @@
     /* ============================================================
        5. FIXED-60HZ 2D FIGHTING ENGINE (v2 COMBOS, DASH, PARRY, CAM)
        ============================================================ */
-    const W = 640, H = 360, FLOOR = 304, GRAVITY = 0.56, FIXED_DT = 1000 / 60;
+    const W = 640, H = 360, HD_SCALE = 1.5, FLOOR = 304, GRAVITY = 0.56, FIXED_DT = 1000 / 60;
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     const input = { left: false, right: false, up: false, down: false, punch: false, kick: false, block: false, dash: false, sp: false, ult: false, moveAnalog: 0 };
     const prevInput = { ...input };
@@ -1457,13 +1498,15 @@
       if (!fromRemote && (f.ult < 100 || f.stunT > 0 || game.phase !== 'fight' || game.ultCutin)) return;
       f.ult = 0;
       f.state = 'ult'; f.stateT = 36; f.comboStep = 0;
-      SFX.ultCharge();
+      BGM.setDuck(0.08);
+      SFX.ultTheme(f.id);
       if (!fromRemote) sendOnline('attack_evt', { kind: 'ult' });
-      // 0.45s dramatic anime freeze-frame Cut-in!
-      game.ultCutin = { fighter: f, opp, timer: 27, maxTimer: 27 };
+      // 1.5-second (90 frames @ 60Hz) full animated Ultimate showcase with own music!
+      game.ultCutin = { fighter: f, opp, timer: 90, maxTimer: 90 };
     }
 
     function unleashUltimatePayload(f, opp) {
+      BGM.setDuck(1);
       SFX.ult();
       game.flashAlpha = 0.55; game.flashColor = f.spec.aura;
       game.ultSpeedT = 36; game.shake = 9;
@@ -2025,8 +2068,19 @@
     function drawStage() {
       const t = game.worldT;
       const camX = game.p1 && game.p2 ? ((game.p1.x + game.p2.x) * 0.5 - W * 0.5) * 0.14 : 0;
+      const stImg = STAGE_IMGS[app.stage];
 
-      if (app.stage === 'asado') {
+      if (stImg && stImg.complete && stImg.naturalWidth > 0) {
+        // 32-bit HD Arcade Stage Artwork with subtle horizontal parallax
+        ctx.drawImage(stImg, -28 - camX * 0.5, -16, W + 56, H + 32);
+        // Subtle floor grounding gradient so fighters & FX pop cleanly
+        const fg = ctx.createLinearGradient(0, FLOOR - 12, 0, H + 16);
+        fg.addColorStop(0, 'rgba(10,14,26,0)');
+        fg.addColorStop(0.35, 'rgba(10,14,26,0.22)');
+        fg.addColorStop(1, 'rgba(10,14,26,0.48)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(-32, FLOOR - 12, W + 64, H - FLOOR + 32);
+      } else if (app.stage === 'asado') {
         const bands = ['#3E294D', '#7D3C5C', '#C45B4D', '#E88A5E', '#F2B872'];
         bands.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(-20, i * 40 - 16, W + 40, 44); });
         ctx.fillStyle = '#FCE08B'; ctx.fillRect(Math.round(500 - camX * 0.2), 78, 44, 44);
@@ -2380,13 +2434,14 @@
         ctx.restore();
       });
 
-      // Capcom Smear Arcs
+      // Capcom Smear Arcs (32-bit Additive Glow)
       game.smears.forEach(s => {
         ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         ctx.globalAlpha = s.life / s.maxLife;
         ctx.translate(Math.round(s.x), Math.round(s.y));
         ctx.scale(s.dir, 1);
-        ctx.strokeStyle = s.color; ctx.lineWidth = s.kind === 'kick' ? 8 : 6;
+        ctx.strokeStyle = s.color; ctx.lineWidth = s.kind === 'kick' ? 10 : 7;
         ctx.beginPath();
         if (s.kind === 'kick') ctx.arc(0, 4, 28, -0.9, 0.9); else ctx.arc(0, 0, 22, -0.75, 0.75);
         ctx.stroke();
@@ -2394,18 +2449,20 @@
         ctx.restore();
       });
 
-      // Multi-layer Starburst Hit-Sparks
+      // Multi-layer Starburst Hit-Sparks (32-bit Additive Glow)
       game.sparks.forEach(sp => {
         const ratio = sp.life / sp.maxLife;
-        const r = (sp.big ? 30 : 19) * (1.25 - ratio * 0.5);
+        const r = (sp.big ? 32 : 20) * (1.25 - ratio * 0.5);
         ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         ctx.translate(Math.round(sp.x), Math.round(sp.y));
-        ctx.strokeStyle = sp.color; ctx.lineWidth = sp.big ? 4 : 3;
+        ctx.strokeStyle = sp.color; ctx.lineWidth = sp.big ? 4.5 : 3;
         for (let k = 0; k < 8; k++) {
           const ang = (Math.PI / 4) * k + (1 - ratio) * 0.4;
-          ctx.beginPath(); ctx.moveTo(Math.cos(ang) * (r * 0.3), Math.sin(ang) * (r * 0.3)); ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(Math.cos(ang) * (r * 0.25), Math.sin(ang) * (r * 0.25)); ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r); ctx.stroke();
         }
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-6, -6, 12, 12);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(0, 0, sp.big ? 8 : 5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       });
 
@@ -2432,17 +2489,18 @@
           drawWave(8, '#FCE08B', 8, 0.4);
           drawWave(3, '#FFFFFF', 6, 0.9);
         } else {
-          // Bayer's multi-layered crackling Eye Laser!
+          // Bayer's multi-layered crackling Eye Laser with additive bloom!
+          ctx.globalCompositeOperation = 'lighter';
           const hh = b.h * pulse;
-          ctx.fillStyle = 'rgba(255,59,48,0.35)'; ctx.fillRect(bx, b.y - hh * 0.95, b.w, hh * 1.9);
-          ctx.fillStyle = '#FF3B30'; ctx.fillRect(bx, b.y - hh * 0.55, b.w, hh * 1.1);
+          ctx.fillStyle = 'rgba(255,59,48,0.42)'; ctx.fillRect(bx, b.y - hh * 1.1, b.w, hh * 2.2);
+          ctx.fillStyle = '#FF3B30'; ctx.fillRect(bx, b.y - hh * 0.58, b.w, hh * 1.16);
           ctx.fillStyle = '#FF9F43'; ctx.fillRect(bx, b.y - hh * 0.32, b.w, hh * 0.64);
           ctx.fillStyle = '#FFFFFF'; ctx.fillRect(bx, b.y - hh * 0.16, b.w, hh * 0.32);
           // Origin starburst at Bayer's eyes
           ctx.fillStyle = '#FFFFFF';
-          ctx.beginPath(); ctx.arc(b.x, b.y, 16 * pulse, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#FCE08B'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(b.x, b.y, 22 * pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(b.x, b.y, 18 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FCE08B'; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.arc(b.x, b.y, 25 * pulse, 0, Math.PI * 2); ctx.stroke();
         }
         ctx.restore();
       });
@@ -2488,80 +2546,219 @@
       const ci = game.ultCutin;
       if (!ci) return;
       const f = ci.fighter;
-      const p = 1 - ci.timer / ci.maxTimer;
-      const slide = Math.min(1, p / 0.25);
+      const p = 1 - ci.timer / ci.maxTimer; // 0 -> 1 over 1.5s (90 frames)
+      const slide = Math.min(1, p / 0.14);
+      const easeSlide = 1 - Math.pow(1 - slide, 3);
+      const zoom = 0.95 + p * 0.22;
+      const aura = f.spec.aura || '#FCE08B';
+      const dir = f.isP1 ? 1 : -1;
 
       ctx.save();
-      ctx.fillStyle = 'rgba(13, 19, 38, 0.72)'; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = '#182140'; ctx.fillRect(0, 96, W, 148);
-      ctx.fillStyle = '#FCE08B'; ctx.fillRect(0, 92, W, 4); ctx.fillRect(0, 244, W, 4);
+      // 1. Full dramatic dark backdrop
+      ctx.fillStyle = 'rgba(8, 12, 26, 0.88)';
+      ctx.fillRect(0, 0, W, H);
 
-      // Speedlines inside cut-in band
-      ctx.strokeStyle = f.spec.aura; ctx.lineWidth = 2;
-      for (let i = 0; i < 22; i++) {
-        const y = 104 + ((i * 19 + game.worldT * 7) % 132);
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      // 2. Diagonal dynamic arcade energy band
+      ctx.save();
+      ctx.fillStyle = '#141D3B';
+      ctx.beginPath();
+      ctx.moveTo(0, 62); ctx.lineTo(W, 38); ctx.lineTo(W, H - 56); ctx.lineTo(0, H - 32);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing border stripes on the diagonal band
+      ctx.strokeStyle = aura; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(0, 62); ctx.lineTo(W, 38); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, H - 32); ctx.lineTo(W, H - 56); ctx.stroke();
+      ctx.strokeStyle = '#FCE08B'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 68); ctx.lineTo(W, 44); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, H - 38); ctx.lineTo(W, H - 62); ctx.stroke();
+
+      // High-speed anime speedlines
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 28; i++) {
+        const y = 58 + ((i * 17 + game.worldT * 11) % (H - 110));
+        const len = 110 + ((i * 53) % 240);
+        const lx = ((i * 97 + game.worldT * 26 * dir) % (W + 260) + (W + 260)) % (W + 260) - 130;
+        ctx.strokeStyle = i % 3 === 0 ? '#FFFFFF' : aura;
+        ctx.globalAlpha = i % 3 === 0 ? 0.55 : 0.32;
+        ctx.lineWidth = i % 4 === 0 ? 3 : 1.5;
+        ctx.beginPath(); ctx.moveTo(lx, y); ctx.lineTo(lx + len * dir, y - 6 * dir); ctx.stroke();
       }
+      ctx.restore();
 
-      // Sliding Portrait
-      const head = HEAD_IMGS[f.id];
-      const px = f.isP1 ? (-120 + slide * 162) : (W + 120 - slide * 280);
-      const jit = (game.worldT % 4 < 2) ? -1 : 1;
-      if (head && head.complete) ctx.drawImage(head, Math.round(px), 112 + jit, 116, 116);
-      ctx.strokeStyle = '#FCE08B'; ctx.lineWidth = 4; ctx.strokeRect(Math.round(px), 112 + jit, 116, 116);
+      // 3. Radiant Aura Halo behind the fighter
+      const charX = f.isP1 ? (-140 + easeSlide * 305) : (W + 140 - easeSlide * 305);
+      const charY = H * 0.5 + 14;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const pulseR = 115 + Math.sin(game.worldT * 0.45) * 14;
+      const rg = ctx.createRadialGradient(charX, charY, 12, charX, charY, pulseR);
+      rg.addColorStop(0, '#FFFFFF');
+      rg.addColorStop(0.35, aura);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.72;
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(charX, charY, pulseR, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
 
-      // Ultimate Title
+      // 4. Full-body HD Fighter in Ultimate Pose (frame 4) sliding in + progressive zoom!
+      const sheet = SHEET_SPRITES[f.id];
+      const fullSp = FULL_SPRITES[f.id];
+      const jitX = (game.worldT % 4 < 2) ? -1.5 : 1.5;
+      const jitY = (game.worldT % 6 < 3) ? -1 : 1;
+      ctx.save();
+      ctx.translate(charX + jitX, charY + jitY);
+      ctx.scale(dir * zoom, zoom);
+      if (sheet && sheet.complete && sheet.naturalWidth >= SHEET_CELL_W * 6) {
+        const dh = 236;
+        const dw = Math.round(SHEET_CELL_W * (dh / SHEET_CELL_H));
+        ctx.drawImage(sheet, 4 * SHEET_CELL_W, 0, SHEET_CELL_W, SHEET_CELL_H, -dw / 2, -dh / 2, dw, dh);
+      } else if (fullSp && fullSp.complete) {
+        const dh = 228;
+        const dw = Math.round(fullSp.naturalWidth * (dh / fullSp.naturalHeight));
+        ctx.drawImage(fullSp, -dw / 2, -dh / 2, dw, dh);
+      } else {
+        const head = HEAD_IMGS[f.id];
+        if (head && head.complete) ctx.drawImage(head, -70, -70, 140, 140);
+      }
+      ctx.restore();
+
+      // 5. Ultimate Typography + Character Battle Cry
+      const textSlide = Math.min(1, Math.max(0, (p - 0.06) / 0.16));
+      const easeTxt = 1 - Math.pow(1 - textSlide, 3);
+      const txBase = f.isP1 ? (W + 120 - easeTxt * (W + 120 - 300)) : (-120 + easeTxt * (W - 300 + 120));
       ctx.textAlign = f.isP1 ? 'left' : 'right';
-      const tx = f.isP1 ? 182 : W - 182;
-      ctx.font = 'bold 11px Silkscreen, monospace'; ctx.fillStyle = f.spec.aura;
-      ctx.fillText(`ULTIMATE · ${f.label.toUpperCase()}`, tx, 148);
-      ctx.font = 'bold 20px Silkscreen, monospace';
-      ctx.fillStyle = '#6B4C35'; ctx.fillText(f.spec.ultName.toUpperCase() + '!', tx + 3, 184 + 3);
-      ctx.fillStyle = '#FCE08B'; ctx.fillText(f.spec.ultName.toUpperCase() + '!', tx, 184);
+
+      // Top Badge
+      ctx.font = 'bold 11px Silkscreen, monospace';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(`⚡ ULTIMATE · ${f.label.toUpperCase()} ⚡`, txBase, 128);
+
+      // Giant Glowing Ultimate Name
+      ctx.font = 'bold 24px Silkscreen, monospace';
+      ctx.fillStyle = '#1A1128';
+      ctx.fillText(f.spec.ultName.toUpperCase() + '!', txBase + 3, 168 + 3);
+      ctx.fillStyle = '#FCE08B';
+      ctx.fillText(f.spec.ultName.toUpperCase() + '!', txBase, 168);
+
+      // Battle Cry Banner
+      const cry = ULT_CRIES[f.id] || '¡TOMÁ ESTA!';
+      ctx.font = 'bold 14px Silkscreen, monospace';
+      ctx.fillStyle = '#1A1128';
+      ctx.fillText(`"${cry}"`, txBase + 2, 206 + 2);
+      ctx.fillStyle = aura;
+      ctx.fillText(`"${cry}"`, txBase, 206);
+
+      // 6. 1.5s Dramatic Charge Bar at Bottom
+      const barW = 240, barH = 8;
+      const barX = f.isP1 ? txBase : txBase - barW;
+      const barY = 232;
+      ctx.fillStyle = 'rgba(0,0,0,0.65)';
+      ctx.fillRect(barX, barY, barW, barH);
+      ctx.fillStyle = aura;
+      ctx.fillRect(barX + 2, barY + 2, Math.round((barW - 4) * p), barH - 4);
+      ctx.strokeStyle = '#FCE08B'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(barX, barY, barW, barH);
+
+      // 7. Final Impact Flash right before payload hits!
+      if (ci.timer <= 8) {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.globalAlpha = (9 - ci.timer) / 9;
+        ctx.fillRect(0, 0, W, H);
+      }
       ctx.restore();
     }
 
     function drawHUD() {
       const p1 = game.p1, p2 = game.p2;
-      ctx.fillStyle = 'rgba(13, 19, 38, 0.65)'; ctx.fillRect(0, 0, W, 62);
+      // 32-bit Metallic Arcade Header Gradient
+      const hg = ctx.createLinearGradient(0, 0, 0, 66);
+      hg.addColorStop(0, 'rgba(10, 14, 28, 0.86)');
+      hg.addColorStop(0.75, 'rgba(10, 14, 28, 0.52)');
+      hg.addColorStop(1, 'rgba(10, 14, 28, 0)');
+      ctx.fillStyle = hg; ctx.fillRect(0, 0, W, 66);
+
+      const drawHpBar = (x, y, w, h, f, alignRight) => {
+        ctx.fillStyle = '#14192B'; ctx.fillRect(x, y, w, h);
+        const tw = Math.round((w - 4) * (f.trailHp / f.maxHp));
+        const hw = Math.round((w - 4) * (f.hp / f.maxHp));
+        ctx.fillStyle = '#D94B38';
+        ctx.fillRect(alignRight ? (x + w - 2 - tw) : (x + 2), y + 2, tw, h - 4);
+        const low = (f.hp / f.maxHp) < 0.32;
+        const grad = ctx.createLinearGradient(0, y + 2, 0, y + h - 2);
+        grad.addColorStop(0, low ? '#FF9F43' : '#C5E86C');
+        grad.addColorStop(0.55, low ? '#FF4D38' : '#74B83E');
+        grad.addColorStop(1, low ? '#B8251C' : '#4C8226');
+        ctx.fillStyle = grad;
+        ctx.fillRect(alignRight ? (x + w - 2 - hw) : (x + 2), y + 2, hw, h - 4);
+        // Specular metallic highlight strip
+        ctx.fillStyle = 'rgba(255,255,255,0.32)';
+        ctx.fillRect(alignRight ? (x + w - 2 - hw) : (x + 2), y + 2, hw, 4);
+        ctx.strokeStyle = '#F2C14E'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, w, h);
+      };
+
+      const drawUltBar = (x, y, w, h, f, alignRight) => {
+        ctx.fillStyle = '#14192B'; ctx.fillRect(x, y, w, h);
+        const uw = Math.round((w - 4) * (f.ult / 100));
+        const ready = f.ult >= 100;
+        const uGrad = ctx.createLinearGradient(0, y + 2, 0, y + h - 2);
+        uGrad.addColorStop(0, ready ? '#FFF2A6' : '#FCE08B');
+        uGrad.addColorStop(1, ready ? '#FF3B30' : '#D98E2B');
+        ctx.fillStyle = uGrad;
+        const ux = alignRight ? (x + w - 2 - uw) : (x + 2);
+        ctx.fillRect(ux, y + 2, uw, h - 4);
+        if (ready) {
+          const sweep = ((game.worldT * 4) % (w + 30)) - 15;
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.fillRect(Math.max(x + 2, x + sweep), y + 2, Math.min(18, x + w - 2 - Math.max(x + 2, x + sweep)), h - 4);
+        }
+        ctx.strokeStyle = ready ? '#FFFFFF' : '#7D6648'; ctx.lineWidth = 1; ctx.strokeRect(x, y, w, h);
+      };
 
       // P1 Portrait & HP
       const i1 = HEAD_IMGS[p1.id];
+      ctx.fillStyle = '#14192B'; ctx.fillRect(9, 7, 44, 44);
       if (i1 && i1.complete) ctx.drawImage(i1, 10, 8, 42, 42);
-      ctx.strokeStyle = '#F2C14E'; ctx.lineWidth = 2; ctx.strokeRect(10, 8, 42, 42);
+      ctx.strokeStyle = '#FCE08B'; ctx.lineWidth = 2.5; ctx.strokeRect(10, 8, 42, 42);
 
-      ctx.fillStyle = '#3B2B20'; ctx.fillRect(58, 12, 224, 18);
-      ctx.fillStyle = '#D96B52'; ctx.fillRect(60, 14, Math.round(220 * (p1.trailHp / p1.maxHp)), 14);
-      ctx.fillStyle = '#95B454'; ctx.fillRect(60, 14, Math.round(220 * (p1.hp / p1.maxHp)), 14);
-      ctx.fillStyle = '#3B2B20'; ctx.fillRect(58, 34, 150, 9);
-      ctx.fillStyle = p1.ult >= 100 ? '#FF3B30' : '#F2C14E'; ctx.fillRect(60, 36, Math.round(146 * (p1.ult / 100)), 5);
+      drawHpBar(58, 12, 224, 18, p1, false);
+      drawUltBar(58, 34, 150, 9, p1, false);
 
-      ctx.font = 'bold 10px Silkscreen, monospace'; ctx.textAlign = 'left'; ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(p1.label.toUpperCase(), 60, 54);
-      for (let k = 0; k < 2; k++) { ctx.fillStyle = k < game.p1Wins ? '#F2C14E' : '#5C4B40'; ctx.fillRect(248 + k * 16, 36, 10, 10); }
+      ctx.font = 'bold 10px Silkscreen, monospace'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#0D1326'; ctx.fillText(p1.label.toUpperCase(), 61, 56);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillText(p1.label.toUpperCase(), 60, 55);
+      for (let k = 0; k < 2; k++) {
+        ctx.fillStyle = k < game.p1Wins ? '#FCE08B' : '#323A54';
+        ctx.fillRect(248 + k * 16, 35, 11, 11);
+        ctx.strokeStyle = '#0D1326'; ctx.lineWidth = 1; ctx.strokeRect(248 + k * 16, 35, 11, 11);
+      }
 
-      // Timer
-      ctx.fillStyle = '#E9C9A1'; ctx.fillRect(294, 8, 52, 38);
-      ctx.strokeStyle = '#6B4C35'; ctx.lineWidth = 3; ctx.strokeRect(294, 8, 52, 38);
-      ctx.font = 'bold 20px Silkscreen, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#6B4C35';
+      // Metallic Arcade Timer
+      const tg = ctx.createLinearGradient(0, 8, 0, 46);
+      tg.addColorStop(0, '#FFF4D4'); tg.addColorStop(1, '#D9AF7A');
+      ctx.fillStyle = tg; ctx.fillRect(294, 8, 52, 38);
+      ctx.strokeStyle = '#6B4C35'; ctx.lineWidth = 2.5; ctx.strokeRect(294, 8, 52, 38);
+      ctx.font = 'bold 20px Silkscreen, monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#3B2B20';
       ctx.fillText(String(game.timer).padStart(2, '0'), 320, 34);
 
       // P2 Portrait & HP
       const i2 = HEAD_IMGS[p2.id];
+      ctx.fillStyle = '#14192B'; ctx.fillRect(W - 53, 7, 44, 44);
       if (i2 && i2.complete) ctx.drawImage(i2, W - 52, 8, 42, 42);
-      ctx.strokeStyle = '#EE8C74'; ctx.lineWidth = 2; ctx.strokeRect(W - 52, 8, 42, 42);
+      ctx.strokeStyle = '#FF6B52'; ctx.lineWidth = 2.5; ctx.strokeRect(W - 52, 8, 42, 42);
 
-      ctx.fillStyle = '#3B2B20'; ctx.fillRect(W - 282, 12, 224, 18);
-      const t2w = Math.round(220 * (p2.trailHp / p2.maxHp)), h2w = Math.round(220 * (p2.hp / p2.maxHp));
-      ctx.fillStyle = '#D96B52'; ctx.fillRect(W - 60 - t2w, 14, t2w, 14);
-      ctx.fillStyle = '#95B454'; ctx.fillRect(W - 60 - h2w, 14, h2w, 14);
-      ctx.fillStyle = '#3B2B20'; ctx.fillRect(W - 208, 34, 150, 9);
-      const u2w = Math.round(146 * (p2.ult / 100));
-      ctx.fillStyle = p2.ult >= 100 ? '#FF3B30' : '#F2C14E'; ctx.fillRect(W - 60 - u2w, 36, u2w, 5);
+      drawHpBar(W - 282, 12, 224, 18, p2, true);
+      drawUltBar(W - 208, 34, 150, 9, p2, true);
 
-      ctx.font = 'bold 10px Silkscreen, monospace'; ctx.textAlign = 'right'; ctx.fillStyle = '#FFFFFF';
-      ctx.fillText(p2.label.toUpperCase(), W - 60, 54);
-      for (let k = 0; k < 2; k++) { ctx.fillStyle = k < game.p2Wins ? '#F2C14E' : '#5C4B40'; ctx.fillRect(W - 274 + k * 16, 36, 10, 10); }
+      ctx.font = 'bold 10px Silkscreen, monospace'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#0D1326'; ctx.fillText(p2.label.toUpperCase(), W - 59, 56);
+      ctx.fillStyle = '#FFFFFF'; ctx.fillText(p2.label.toUpperCase(), W - 60, 55);
+      for (let k = 0; k < 2; k++) {
+        ctx.fillStyle = k < game.p2Wins ? '#FCE08B' : '#323A54';
+        ctx.fillRect(W - 274 + k * 16, 35, 11, 11);
+        ctx.strokeStyle = '#0D1326'; ctx.lineWidth = 1; ctx.strokeRect(W - 274 + k * 16, 35, 11, 11);
+      }
 
       // Combo Counter HUD ("3 HITS!")
       [[p1, 60, 'left'], [p2, W - 60, 'right']].forEach(([f, cx, align]) => {
@@ -2570,7 +2767,7 @@
           const s = 1 + (f.comboPopT / 12) * 0.42;
           ctx.translate(cx, 82); ctx.scale(s, s);
           ctx.font = 'bold 14px Silkscreen, monospace'; ctx.textAlign = align;
-          ctx.fillStyle = '#6B4C35'; ctx.fillText(`${f.comboCount} HITS!`, 2, 2);
+          ctx.fillStyle = '#14192B'; ctx.fillText(`${f.comboCount} HITS!`, 2, 2);
           ctx.fillStyle = f.comboCount >= 4 ? '#FF6B52' : (f.comboCount === 3 ? '#FCE08B' : '#FFFFFF');
           ctx.fillText(`${f.comboCount} HITS!`, 0, 0);
           ctx.restore();
@@ -2579,6 +2776,11 @@
     }
 
     function render() {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.scale(HD_SCALE, HD_SCALE);
+
       ctx.save();
       if (game.shake > 0) ctx.translate((Math.random() - 0.5) * game.shake * 2, (Math.random() - 0.5) * game.shake * 2);
       ctx.translate(W * 0.5, H * 0.5);
@@ -2598,6 +2800,7 @@
         ctx.fillStyle = game.flashColor; ctx.globalAlpha = game.flashAlpha; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
       }
       drawHUD();
+      ctx.restore();
     }
 
     // Fixed 60Hz Timestep Accumulator (consistent speed on 60Hz, 120Hz & 144Hz screens!)

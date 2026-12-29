@@ -732,6 +732,9 @@
     const HEAD_IMGS = {};
     const FULL_SPRITES = {};
     const WHITE_SILHOUETTES = {};
+    const SHEET_SPRITES = {};
+    const WHITE_SHEET_SILHOUETTES = {};
+    const SHEET_CELL_W = 160, SHEET_CELL_H = 152;
 
     function bakeWhiteSilhouette(img) {
       const c = document.createElement('canvas');
@@ -776,6 +779,14 @@
         updateBootLoader();
       };
       full.src = './sprites/' + r.id + '.png';
+
+      // Load 6-frame animated sprite strip (0:Idle, 1:Run, 2:Punch, 3:Kick, 4:Special, 5:Block)
+      const sheet = new Image();
+      sheet.onload = () => {
+        SHEET_SPRITES[r.id] = sheet;
+        try { WHITE_SHEET_SILHOUETTES[r.id] = bakeWhiteSilhouette(sheet); } catch (_) {}
+      };
+      sheet.src = './sprites/' + r.id + '_sheet.png';
     });
 
     // 8-Bit Arcade SFX + 16-Bit Chiptune Battle Music Sequencer (Web Audio API)
@@ -2201,9 +2212,23 @@
 
       ctx.save();
       const sc = f.spec.scale;
+      const sheet = SHEET_SPRITES[f.id];
       const fullSprite = FULL_SPRITES[f.id];
-      const targetH = Math.round(118 * sc);
-      const targetW = fullSprite && fullSprite.naturalHeight ? Math.round(fullSprite.naturalWidth * (targetH / fullSprite.naturalHeight)) : Math.round(86 * sc);
+      const useSheet = sheet && sheet.complete && sheet.naturalWidth >= SHEET_CELL_W * 6;
+      const targetH = Math.round(122 * sc);
+      const targetW = useSheet
+        ? Math.round(SHEET_CELL_W * (targetH / SHEET_CELL_H))
+        : (fullSprite && fullSprite.naturalHeight ? Math.round(fullSprite.naturalWidth * (targetH / fullSprite.naturalHeight)) : Math.round(86 * sc));
+
+      // Choose exact drawn pose frame from 6-frame sprite strip!
+      let frameIdx = 0;
+      if (f.state === 'walk') frameIdx = (f.animT % 14 < 7) ? 1 : 0;
+      else if (f.state === 'dash') frameIdx = 1;
+      else if (f.state === 'punch') frameIdx = 2;
+      else if (f.state === 'kick') frameIdx = 3;
+      else if (f.state === 'sp' || f.state === 'ult') frameIdx = 4;
+      else if (f.state === 'block' || f.state === 'hurt') frameIdx = 5;
+      else if (f.state === 'jump') frameIdx = f.vy < 0 ? 1 : 0;
 
       let sx = 1, sy = 1, offX = 0, offY = 0, rot = 0;
       if (f.state === 'idle') {
@@ -2262,7 +2287,17 @@
         ctx.beginPath(); ctx.ellipse(0, -targetH * 0.5, targetW * 0.55, targetH * 0.54, 0, 0, Math.PI * 2); ctx.fill();
       }
 
-      if (fullSprite && fullSprite.complete && fullSprite.naturalWidth > 0) {
+      if (useSheet) {
+        const sx0 = frameIdx * SHEET_CELL_W;
+        ctx.drawImage(sheet, sx0, 0, SHEET_CELL_W, SHEET_CELL_H, -Math.round(targetW / 2), -targetH, targetW, targetH);
+
+        // Clean Pre-baked White Silhouette Hit-Flash on the exact active pose frame!
+        if (f.state === 'hurt' && f.animT % 4 < 2 && WHITE_SHEET_SILHOUETTES[f.id]) {
+          ctx.globalAlpha = 0.78;
+          ctx.drawImage(WHITE_SHEET_SILHOUETTES[f.id], sx0, 0, SHEET_CELL_W, SHEET_CELL_H, -Math.round(targetW / 2), -targetH, targetW, targetH);
+          ctx.globalAlpha = 1;
+        }
+      } else if (fullSprite && fullSprite.complete && fullSprite.naturalWidth > 0) {
         ctx.drawImage(fullSprite, -Math.round(targetW / 2), -targetH, targetW, targetH);
 
         // Clean Pre-baked White Silhouette Hit-Flash (ZERO stage bleed!)
